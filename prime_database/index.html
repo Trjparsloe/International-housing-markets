@@ -104,11 +104,7 @@
   .leaflet-tooltip .tt { display:flex; gap:8px; align-items:center; padding:6px 10px 6px 6px; }
   .leaflet-tooltip .tt .im { width:56px; height:44px; background:var(--soft) center/cover no-repeat; flex:none; }
   .leaflet-tooltip .tt.noimg { padding-left:10px; }
-  .leaflet-bar { border:2px solid var(--ink) !important; border-radius:0 !important; }
-  /* Dots fade out while a zoom animates (instead of stretching and snapping back), then fade back in. */
-  .leaflet-overlay-pane { transition:opacity .18s ease; }
-  .leaflet-overlay-pane.zooming { opacity:0; transition:none; }
-  .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
+  .leaflet-bar { border:2px solid var(--ink) !important; border-radius:0 !important; }  .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
   @media (max-width: 900px) {
     .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
     header .meta { display:none; }
@@ -196,7 +192,8 @@ document.getElementById('meta').textContent =
 // Map
 // Smoother zoom: canvas markers (one layer instead of 174 SVG nodes), a continuous wheel zoom (below)
 // in place of Leaflet's stepped one, and tiles fetched only once a zoom ends rather than at every level.
-const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas: true, scrollWheelZoom: false,
+const dotRenderer = L.canvas({ padding: 0.5 });
+const map = L.map('map', { worldCopyJump: true, zoomControl: true, renderer: dotRenderer, scrollWheelZoom: false,
   zoomSnap: 0, zoomDelta: 0.5 }).setView([30, 20], 2);
 
 // Continuous wheel / trackpad zoom: each wheel event moves a target zoom, and every animation frame eases the
@@ -206,7 +203,7 @@ const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas:
   let wz = null;
   const frame = () => {
     const z = map.getZoom(), dz = wz.target - z;
-    const nz = Math.abs(dz) < 0.002 ? wz.target : z + dz * 0.25;
+    const nz = Math.abs(dz) < 0.002 ? wz.target : z + dz * 0.15;
     const half = map.getSize().divideBy(2);
     const offset = wz.point.subtract(half).multiplyBy(1 - 1 / map.getZoomScale(nz, z));
     map._move(map.containerPointToLatLng(half.add(offset)), nz);
@@ -216,7 +213,8 @@ const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas:
   map.getContainer().addEventListener('wheel', e => {
     e.preventDefault();
     let px = e.deltaMode === 1 ? e.deltaY * 20 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
-    if (e.ctrlKey) px *= 3;  // trackpad pinch arrives as small ctrl+wheel deltas
+    if (e.ctrlKey) px *= 2.5;  // trackpad pinch arrives as small ctrl+wheel deltas
+    px = Math.max(-150, Math.min(150, px));  // cap momentum bursts from fast flicks
     if (!wz) {
       map._stop();
       map._moveStart(true, false);
@@ -224,7 +222,7 @@ const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas:
       wz.raf = requestAnimationFrame(frame);
     }
     wz.point = map.mouseEventToContainerPoint(e);
-    wz.target = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), wz.target - px / 160));
+    wz.target = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), wz.target - px / 450));
     wz.idle = false;
     clearTimeout(wz.timer);
     wz.timer = setTimeout(() => { if (wz) wz.idle = true; }, 120);
@@ -236,9 +234,11 @@ L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
   ...TILE_OPTS, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
 }).addTo(map);
 L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', TILE_OPTS).addTo(map);
-const overlayPane = map.getPane('overlayPane');
-map.on('zoomstart', () => overlayPane.classList.add('zooming'));
-map.on('zoomend', () => overlayPane.classList.remove('zooming'));
+// Redraw the dots at their true size on every frame of a glide (wheel zoom and fly-to), rather than letting
+// Leaflet scale the whole canvas and snap it back at the end. 174 circles per frame is cheap on canvas.
+map.on('move', () => {
+  if (!map._animatingZoom && dotRenderer._map && dotRenderer._zoom !== map.getZoom()) dotRenderer._onZoomEnd();
+});
 const layer = L.layerGroup().addTo(map);
 const markers = {};
 
