@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/prime_schemes.js"></script>
@@ -66,6 +67,7 @@
   .thumb .sw { position:absolute; left:-2px; bottom:-2px; width:14px; height:14px; border:2px solid #fff; }
   .thumb .sw.unv { border-style:dashed; border-color:var(--ink); }
   .thumb.none { display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.4rem; color:#bbb; }
+  .thumb img.aerial { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
   .item .n { font-size:.95rem; font-weight:700; line-height:1.2; color:var(--ink); }
   .item .s { font-size:.75rem; color:var(--muted); }
   .item .p { font-size:.95rem; font-weight:800; text-align:right; white-space:nowrap; color:var(--ink); }
@@ -189,12 +191,16 @@ document.getElementById('meta').textContent =
 [...new Set(DATA.map(d => d.region))].sort().forEach(r => document.getElementById('f-region').add(new Option(r, r)));
 
 // Map
-const map = L.map('map', { worldCopyJump: true, zoomControl: true }).setView([30, 20], 2);
+// Smoother zoom: canvas markers (one layer instead of 174 SVG nodes), half-step wheel zoom,
+// and tiles fetched only once a zoom ends rather than at every intermediate level.
+const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas: true,
+  zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, wheelDebounceTime: 25 }).setView([30, 20], 2);
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+const TILE_OPTS = { maxZoom: 16, updateWhenZooming: false, keepBuffer: 4 };
 L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-  attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors', maxZoom: 16
+  ...TILE_OPTS, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
 }).addTo(map);
-L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
+L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', TILE_OPTS).addTo(map);
 const layer = L.layerGroup().addTo(map);
 const markers = {};
 
@@ -224,6 +230,14 @@ function filtered() {
     (!q || [d.name, d.city, d.developer, d.brand, d.architect, ...(d.aka||[])].join(' ').toLowerCase().includes(q)));
   const key = { psf: d => d.psf_usd ?? -1, headline: d => d.headline_usd ?? -1 }[sort];
   return key ? rows.sort((a, b) => key(b) - key(a)) : rows.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Small satellite image centred on the scheme (Esri World Imagery export), for list items without a licensed photo.
+// The initial letter stays underneath as the fallback if the image fails to load.
+function aerialThumb(d) {
+  const dy = /approx/i.test(d.notes) ? 0.004 : 0.0011, dx = dy * 4 / 3 / Math.cos(d.lat * Math.PI / 180);
+  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bboxSR=4326&imageSR=3857' +
+    `&bbox=${(d.lon - dx).toFixed(5)},${(d.lat - dy).toFixed(5)},${(d.lon + dx).toFixed(5)},${(d.lat + dy).toFixed(5)}&size=144,108&format=jpg&f=image`;
 }
 
 function render() {
@@ -259,7 +273,7 @@ function render() {
   document.getElementById('count').textContent = `${rows.length} of ${DATA.length} schemes`;
   document.getElementById('list').innerHTML = rows.map(d => `
     <div class="item${d.id === selected ? ' sel' : ''}" data-id="${d.id}">
-      <span class="thumb${d.image_url ? '' : ' none'}"${d.image_url ? ` style="background-image:url('${esc(d.image_url)}')"` : ''}>${d.image_url ? '' : esc(d.name[0])}<span class="sw${d.verified ? '' : ' unv'}" style="background:${colorFor(d.psf_usd)}"></span></span>
+      <span class="thumb${d.image_url ? '' : ' none'}"${d.image_url ? ` style="background-image:url('${esc(d.image_url)}')"` : ''}>${d.image_url ? '' : `${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()">`}<span class="sw${d.verified ? '' : ' unv'}" style="background:${colorFor(d.psf_usd)}"></span></span>
       <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${nice(d.segment)} | ${nice(d.status)}</div></div>
       <div class="p">${d.psf_usd ? fmtArea(d.psf_usd) : '–'}<small>${d.headline_usd ? fmtMoney(d.headline_usd) + ' headline' : unitLabel()}</small></div>
     </div>`).join('');
