@@ -375,9 +375,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Residences_at_Mandarin_Oriental%2C_22_Hanover_Square%2C_Mayfair%2C_April_2024.jpg/960px-The_Residences_at_Mandarin_Oriental%2C_22_Hanover_Square%2C_Mayfair%2C_April_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "No Swan So Fine, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:The_Residences_at_Mandarin_Oriental,_22_Hanover_Square,_Mayfair,_April_2024.jpg"
  },
  {
   "id": "PR-US-0001",
@@ -1281,9 +1281,9 @@ window.PRIME_SCHEMES = [
     "url": "https://fr.wikipedia.org/wiki/Tour_Od%C3%A9on"
    }
   ],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Tour_Od%C3%A9on_Monaco_2022_%28cropped%29.jpg/960px-Tour_Od%C3%A9on_Monaco_2022_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Nik, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Tour_Od%C3%A9on_Monaco_2022_(cropped).jpg"
  },
  {
   "id": "PR-MC-0002",
@@ -4301,9 +4301,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Toranomon_Hills_Residential_Tower.jpg/960px-Toranomon_Hills_Residential_Tower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "しっかかもっかか, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Toranomon_Hills_Residential_Tower.jpg"
  },
  {
   "id": "PR-KR-0001",
@@ -6117,9 +6117,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Mobimo_Tower._Z%C3%B6lly_Wohnhochhaus._Z%C3%BCrich_West.jpg/960px-Mobimo_Tower._Z%C3%B6lly_Wohnhochhaus._Z%C3%BCrich_West.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Photones, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Mobimo_Tower._Z%C3%B6lly_Wohnhochhaus._Z%C3%BCrich_West.jpg"
  },
  {
   "id": "PR-IT-0001",
@@ -6209,9 +6209,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/CityLife_Recidences_Libeskind_%2817383220121%29.jpg/960px-CityLife_Recidences_Libeskind_%2817383220121%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "simone utzeri from cagliari, italy, CC BY-SA 2.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:CityLife_Recidences_Libeskind_(17383220121).jpg"
  },
  {
   "id": "PR-IT-0002",
@@ -7660,9 +7660,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Lagos-Nigeria-Pearl-towers-IMG_7344.jpg/960px-Lagos-Nigeria-Pearl-towers-IMG_7344.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "FrankvEck, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Lagos-Nigeria-Pearl-towers-IMG_7344.jpg"
  },
  {
   "id": "PR-US-0018",
@@ -8006,9 +8006,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Estates_at_Acqualina_South_construction.jpg/960px-Estates_at_Acqualina_South_construction.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Under construction. Ken Lund from Reno, Nevada, USA, CC BY-SA 2.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Estates_at_Acqualina_South_construction.jpg"
  },
  {
   "id": "PR-US-0021",
@@ -9096,9 +9096,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Grand_Marina_Saigon%2C_b%E1%BA%BFn_th%C3%A0nh%2C_qu%E1%BA%ADn_1%2C_th%C3%A0nh_ph%E1%BB%91_h%E1%BB%93_ch%C3%AD_minh.jpg/960px-Grand_Marina_Saigon%2C_b%E1%BA%BFn_th%C3%A0nh%2C_qu%E1%BA%ADn_1%2C_th%C3%A0nh_ph%E1%BB%91_h%E1%BB%93_ch%C3%AD_minh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Under construction. Xuanphuocle, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Grand_Marina_Saigon,_b%E1%BA%BFn_th%C3%A0nh,_qu%E1%BA%ADn_1,_th%C3%A0nh_ph%E1%BB%91_h%E1%BB%93_ch%C3%AD_minh.jpg"
  },
  {
   "id": "PR-JP-0004",
@@ -9199,9 +9199,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Umekita_Park_South_Park%2C_Grand_Green_Osaka_North_Building%2C_and_The_North_Residence.jpg/960px-Umekita_Park_South_Park%2C_Grand_Green_Osaka_North_Building%2C_and_The_North_Residence.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Aos.1905, CC BY 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Umekita_Park_South_Park,_Grand_Green_Osaka_North_Building,_and_The_North_Residence.jpg"
  },
  {
   "id": "PR-JP-0005",
@@ -9308,9 +9308,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mita_Garden_Hills_202610_-_entrance.jpg/960px-Mita_Garden_Hills_202610_-_entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "運動会プロテインパワー, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Mita_Garden_Hills_202610_-_entrance.jpg"
  },
  {
   "id": "PR-AU-0004",
@@ -11212,9 +11212,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/70_Vestry_003.jpg/960px-70_Vestry_003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Kidfly182, CC BY 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:70_Vestry_003.jpg"
  },
  {
   "id": "PR-US-0027",
@@ -12334,9 +12334,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://live.staticflickr.com/65535/54582318856_d1f3328e49_b.jpg",
+  "image_credit": "MIKI Yoshihito. (#mikiyoshihito), CC BY 2.0, via Flickr",
+  "image_page": "https://www.flickr.com/photos/7940758@N07/54582318856"
  },
  {
   "id": "PR-KR-0003",
@@ -12665,9 +12665,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Opera_Residences%2C_Bennelong_Point_01.jpg/960px-Opera_Residences%2C_Bennelong_Point_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Chris.sherlock2, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Opera_Residences,_Bennelong_Point_01.jpg"
  },
  {
   "id": "PR-SG-0005",
@@ -12988,9 +12988,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/London_-_NEO_Bankside_%281%29.jpg/960px-London_-_NEO_Bankside_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Fred Romero from Paris, France, CC BY 2.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:London_-_NEO_Bankside_(1).jpg"
  },
  {
   "id": "PR-IT-0003",
@@ -14428,9 +14428,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/The_Leonardo_-_Under_Construction.jpg/960px-The_Leonardo_-_Under_Construction.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Under construction. Joshua Schumacher, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:The_Leonardo_-_Under_Construction.jpg"
  },
  {
   "id": "PR-NG-0002",
@@ -14647,9 +14647,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/88_Nairobi_architectural_render.jpg/960px-88_Nairobi_architectural_render.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Architectural render. Lordship Africa, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:88_Nairobi_architectural_render.jpg"
  },
  {
   "id": "PR-MU-0001",
@@ -15072,9 +15072,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/The_pearls_of_Umhlanga_-_panoramio.jpg/960px-The_pearls_of_Umhlanga_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "landagent, CC BY-SA 3.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:The_pearls_of_Umhlanga_-_panoramio.jpg"
  },
  {
   "id": "PR-EG-0002",
@@ -15273,9 +15273,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Altair_%28building%29_in_Colombo.jpg/960px-Altair_%28building%29_in_Colombo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Dudva, CC0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Altair_(building)_in_Colombo.jpg"
  },
  {
   "id": "PR-KH-0001",
@@ -15366,9 +15366,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/J_Tower_Residences_under_construction_%282023-12-03%29.jpg/960px-J_Tower_Residences_under_construction_%282023-12-03%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Under construction. PaulGorduiz106, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:J_Tower_Residences_under_construction_(2023-12-03).jpg"
  },
  {
   "id": "PR-VN-0002",
@@ -15549,9 +15549,9 @@ window.PRIME_SCHEMES = [
    }
   ],
   "sources": [],
-  "image_url": "",
-  "image_credit": "",
-  "image_page": ""
+  "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Trump_Towers_Pune%2C_India.jpg/960px-Trump_Towers_Pune%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_credit": "Xballer89, CC BY-SA 4.0, via Wikimedia Commons",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Trump_Towers_Pune,_India.jpg"
  },
  {
   "id": "PR-IN-0006",

@@ -322,6 +322,7 @@ function architectureBlock(d) {
     <dl>${f('Architect', esc(d.architect))}${f('Interiors', esc(a.interior_designer))}${f('Landscape', esc(a.landscape_designer))}${f('Height', height)}</dl>`;
 }
 
+let aerialMap = null;
 function renderDetail() {
   const el = document.getElementById('detail');
   const d = DATA.find(x => x.id === selected);
@@ -330,7 +331,9 @@ function renderDetail() {
   el.innerHTML = `
     <button class="close" title="Close">×</button>
     ${d.image_url ? `<div class="hero" style="background-image:url('${esc(d.image_url)}')"></div>
-      <div class="credit">Photo: ${d.image_page ? `<a href="${esc(d.image_page)}" target="_blank" rel="noopener">${esc(d.image_credit || 'source')}</a>` : esc(d.image_credit)}</div>` : ''}
+      <div class="credit">Photo: ${d.image_page ? `<a href="${esc(d.image_page)}" target="_blank" rel="noopener">${esc(d.image_credit || 'source')}</a>` : esc(d.image_credit)}</div>`
+      : `<div class="hero aerial" id="aerial"></div>
+      <div class="credit">Aerial view: no licensed photo yet${/approx/i.test(d.notes) ? '; location approximate' : ''}. Imagery &copy; Esri, Maxar, Earthstar Geographics</div>`}
     <div class="body">
     <h2>${esc(d.name)}</h2>
     <div class="sub">${esc(d.city)}, ${esc(d.country)} | ${nice(d.segment)} | ${nice(d.status)}${d.verified ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
@@ -357,6 +360,15 @@ function renderDetail() {
     </div>`;
   el.classList.add('show');
   el.querySelector('.close').onclick = () => { selected = null; render(); };
+  // Satellite fallback when a scheme has no licensed photo (same Esri service as the main map, credited above).
+  if (aerialMap) { aerialMap.remove(); aerialMap = null; }
+  if (!d.image_url) {
+    const approx = /approx/i.test(d.notes);
+    aerialMap = L.map('aerial', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
+      doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([d.lat, d.lon], approx ? 15 : 17);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(aerialMap);
+    if (!approx) L.circleMarker([d.lat, d.lon], { radius: 9, color: '#fff', weight: 2, fill: false }).addTo(aerialMap);
+  }
 }
 
 function downloadCsv() {
