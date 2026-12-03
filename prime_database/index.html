@@ -87,6 +87,9 @@
   .ev b { font-weight:700; }
   .tag { display:inline-block; font-size:.68rem; padding:0 6px; border:1px solid var(--grey); margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
   .tag.unv { border-color:var(--orange); color:#c2410c; background:#fff7ed; }
+  .styles { display:flex; flex-wrap:wrap; gap:4px; margin:2px 0 8px; }
+  .styles .tag { margin-left:0; }
+  .arch-note { font-size:.88rem; line-height:1.55; margin:0 0 10px; color:var(--text); }
   .close { position:absolute; right:10px; top:10px; width:30px; height:30px; border:2px solid var(--ink); background:#fff; font-size:18px; cursor:pointer; line-height:1; z-index:2; }
   .close:hover { background:var(--yellow); }
   a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
@@ -285,8 +288,38 @@ function sourcesFor(d) {
   add('Scheme website', d.website);
   d.evidence.forEach(e => add(`${nice(e.type)} (${e.date})`, e.source_url, e.source_name));
   (d.sources || []).forEach(x => add(x.what, x.url, x.label));
+  if (d.threshold) add(`${d.city} top 5% / top 1% thresholds`, d.threshold.source_url, d.threshold.source_name);
+  if (d.architecture) {
+    add('Architecture', d.architecture.source_url, d.architecture.source_name);
+    add('Architecture', d.architecture.source_url_2, d.architecture.source_name_2);
+  }
   add('Photo', d.image_page, d.image_credit);
   return out;
+}
+
+// How the scheme sits against its own city's market (see CONTRACT.md, segment definitions).
+function marketPosition(d) {
+  const t = d.threshold;
+  const fmtT = v => v == null ? '–' : (t.metric === 'price' ? fmtMoney(v) : fmtArea(v) + ' ' + unitLabel());
+  const typical = t && d.typical_usd ? `typical unit ${fmtT(d.typical_usd)}` : '';
+  switch (d.segment_basis) {
+    case 'top1': return `<b>Top 1% of ${esc(d.city)}</b>: ${typical}, against a top-1% line of ${fmtT(t.top1_usd)}`;
+    case 'top5': return `<b>Top 5% of ${esc(d.city)}</b>: ${typical}, between the top-5% line (${fmtT(t.top5_usd)}) and the top-1% line (${fmtT(t.top1_usd)})`;
+    case 'top5_only': return `<b>Top 5% of ${esc(d.city)}</b>: ${typical}, against a top-5% line of ${fmtT(t.top5_usd)}. No sourced top-1% line yet, so the tier is a judgement call`;
+    case 'below_top5': return `<span class="tag unv">Review</span> ${typical} is below ${esc(d.city)}'s top-5% line of ${fmtT(t.top5_usd)}`;
+    default: return `<span style="color:#666">Tier set by judgement${t ? '' : `: no sourced ${esc(d.city)} threshold yet`}</span>`;
+  }
+}
+
+function architectureBlock(d) {
+  const a = d.architecture;
+  if (!a) return `<div class="ev" style="color:#666">${d.architect ? 'Architect: ' + esc(d.architect) + '. ' : ''}Architecture notes not researched yet.</div>`;
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const height = [a.height_m ? `${esc(a.height_m)} m` : '', d.floors ? `${esc(d.floors)} floors` : ''].filter(Boolean).join(', ');
+  const tags = (a.style || '').split(';').map(s => s.trim()).filter(Boolean);
+  return `${tags.length ? `<div class="styles">${tags.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>` : ''}
+    ${a.architecture_note ? `<p class="arch-note">${esc(a.architecture_note)}</p>` : ''}
+    <dl>${f('Architect', esc(d.architect))}${f('Interiors', esc(a.interior_designer))}${f('Landscape', esc(a.landscape_designer))}${f('Height', height)}</dl>`;
 }
 
 function renderDetail() {
@@ -304,11 +337,14 @@ function renderDetail() {
     <dl>
       ${f('Price ' + unitLabel(), d.psf_usd ? `${fmtArea(d.psf_usd)}${d.psf_low_usd !== d.psf_high_usd ? ` <span style="color:#666">(range ${fmtArea(d.psf_low_usd)} – ${fmtArea(d.psf_high_usd)})</span>` : ''}` : '')}
       ${f('Headline', d.headline_usd ? `${fmtMoney(d.headline_usd)} ${nice(d.headline_type)} | ${esc(d.headline_desc)} (${esc(d.headline_date)})` : '')}
-      ${f('Developer', esc(d.developer))}${f('Architect', esc(d.architect))}${f('Brand', esc(d.brand))}
+      ${f('Market position', marketPosition(d))}
+      ${f('Developer', esc(d.developer))}${f('Brand', esc(d.brand))}
       ${f('Completed', esc(d.year))}${f('Units', esc(d.units))}${f('Also known as', esc(d.aka.join(', ')))}
       ${f('Website', d.website ? `<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>` : '')}
       ${f('Notes', esc(d.notes))}${f('Scheme ID', d.id)}
     </dl>
+    <h3>Architecture</h3>
+    ${architectureBlock(d)}
     <h3>Price evidence (${d.evidence.length})</h3>
     ${d.evidence.length ? d.evidence.map(e => `<div class="ev">
       <b>${nice(e.type)}</b> | ${esc(e.date)} | ${e.price_local ? e.currency + ' ' + Math.round(e.price_local).toLocaleString() + ' (' + fmtMoney(e.price_usd) + ')' : e.psf_low_usd ? fmtArea(e.psf_low_usd) + ' – ' + fmtArea(e.psf_high_usd) + ' ' + unitLabel() : ''}
