@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S9R4L6FNGH"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-S9R4L6FNGH');
+    </script>
+<title>Prime Residences | International Housing Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/prime_schemes.js"></script>
+<style>
+  /* International Housing Markets theme: Petrona, black and white, orange accent, Bauhaus hard edges. */
+  :root {
+    --font:"Petrona", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, serif;
+    --orange:#f97316; --yellow:#facc15; --ink:#000; --text:#212121; --muted:#666; --line:#eee; --soft:#f5f5f5; --grey:#d1d5db;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:var(--font); color:var(--text); background:#fff; }
+  .app { display:grid; grid-template-columns:440px 1fr; grid-template-rows:60px 1fr; height:100vh; }
+  header { grid-column:1 / -1; display:flex; align-items:center; gap:28px; padding:0 28px; background:rgba(255,255,255,.95); border-bottom:1px solid var(--line); position:relative; z-index:1000; }
+  header .logo { font-weight:800; text-transform:uppercase; letter-spacing:3px; font-size:.9rem; color:var(--ink); text-decoration:none; }
+  header h1 { margin:0; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--orange); }
+  header .meta { margin-left:auto; font-size:.75rem; color:var(--muted); font-style:italic; }
+  aside { overflow-y:auto; padding:24px 24px 48px; background:#fff; border-right:1px solid var(--line); }
+  #map { height:100%; background:#f3f3f3; }
+
+  .lead { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:4px; line-height:1.4; color:var(--ink); border-left:3px solid var(--orange); padding-left:16px; margin:0 0 20px; }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:22px; }
+  .kpi { border:2px solid var(--ink); padding:10px 12px; background:#fff; }
+  .kpi .v { font-size:1.7rem; font-weight:900; line-height:1.1; color:var(--ink); }
+  .kpi .l { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+  .kpi.hot { background:var(--orange); box-shadow:5px 5px 0 var(--ink); }
+  .kpi.hot .v, .kpi.hot .l { color:#fff; }
+
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .filters input[type=search], .filters select { width:100%; font:inherit; font-size:.85rem; padding:8px 10px; border:2px solid var(--ink); border-radius:0; background:#fff; color:var(--ink); }
+  .filters input:focus, .filters select:focus { outline:none; border-color:var(--orange); }
+  .filters .full { grid-column:1 / -1; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.85rem; margin-bottom:14px; }
+  .toggle { display:inline-flex; border:2px solid var(--ink); }
+  .toggle button { font:inherit; font-size:.8rem; font-weight:600; border:0; background:#fff; padding:4px 10px; cursor:pointer; color:var(--ink); }
+  .toggle button.on { background:var(--ink); color:#fff; }
+  label.chk { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  label.chk input { accent-color:var(--orange); }
+  .pill { font:inherit; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; background:#fff; color:var(--ink); padding:6px 12px; cursor:pointer; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  .pill:hover { background:var(--orange); color:#fff; }
+  .pill:active { transform:translate(3px,3px); box-shadow:none; }
+
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .item { background:#fff; cursor:pointer; display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; border:2px solid var(--line); padding:6px 10px 6px 6px; transition:transform .15s ease, border-color .15s ease; }
+  .item:hover { border-color:var(--ink); transform:translateY(-2px); }
+  .item.sel { border-color:var(--ink); box-shadow:5px 5px 0 var(--orange); }
+  .thumb { width:72px; height:56px; background:var(--soft) center/cover no-repeat; position:relative; }
+  .thumb .sw { position:absolute; left:-2px; bottom:-2px; width:14px; height:14px; border:2px solid #fff; }
+  .thumb .sw.unv { border-style:dashed; border-color:var(--ink); }
+  .thumb.none { display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.4rem; color:#bbb; }
+  .item .n { font-size:.95rem; font-weight:700; line-height:1.2; color:var(--ink); }
+  .item .s { font-size:.75rem; color:var(--muted); }
+  .item .p { font-size:.95rem; font-weight:800; text-align:right; white-space:nowrap; color:var(--ink); }
+  .item .p small { display:block; font-size:.7rem; font-weight:400; color:var(--muted); }
+  .count { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:6px 0 10px; }
+
+  .detail { position:relative; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); margin:0 6px 26px 0; display:none; background:#fff; }
+  .detail.show { display:block; }
+  .detail .hero { width:100%; height:200px; background:var(--soft) center/cover no-repeat; border-bottom:3px solid var(--ink); }
+  .detail .credit { font-size:.68rem; color:var(--muted); padding:4px 16px 0; font-style:italic; }
+  .detail .body { padding:12px 16px 16px; }
+  .detail h2 { font-size:1.4rem; font-weight:900; margin:0 0 2px; color:var(--ink); line-height:1.15; padding-right:36px; }
+  .detail .sub { font-size:.8rem; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
+  .detail dl { display:grid; grid-template-columns:110px 1fr; gap:4px 10px; font-size:.85rem; margin:0 0 12px; }
+  .detail dt { color:var(--muted); }
+  .detail dd { margin:0; overflow-wrap:anywhere; }
+  .detail h3 { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; margin:14px 0 6px; color:var(--ink); border-left:3px solid var(--orange); padding-left:10px; }
+  .ev { font-size:.8rem; border-top:1px solid var(--line); padding:7px 0; line-height:1.45; }
+  .ev b { font-weight:700; }
+  .tag { display:inline-block; font-size:.68rem; padding:0 6px; border:1px solid var(--grey); margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
+  .tag.unv { border-color:var(--orange); color:#c2410c; background:#fff7ed; }
+  .close { position:absolute; right:10px; top:10px; width:30px; height:30px; border:2px solid var(--ink); background:#fff; font-size:18px; cursor:pointer; line-height:1; z-index:2; }
+  .close:hover { background:var(--yellow); }
+  a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
+  a:hover { color:var(--orange); }
+
+  .legend { background:#fff; padding:10px 12px; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); font-family:var(--font); font-size:.8rem; color:var(--ink); line-height:1.7; }
+  .legend .t { font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .leaflet-tooltip { font-family:var(--font); font-size:.85rem; border-radius:0; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); padding:0; }
+  .leaflet-tooltip .tt { display:flex; gap:8px; align-items:center; padding:6px 10px 6px 6px; }
+  .leaflet-tooltip .tt .im { width:56px; height:44px; background:var(--soft) center/cover no-repeat; flex:none; }
+  .leaflet-tooltip .tt.noimg { padding-left:10px; }
+  .leaflet-bar { border:2px solid var(--ink) !important; border-radius:0 !important; }
+  .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
+    header .meta { display:none; }
+    #map { grid-row:2; height:55vh; }
+    aside { grid-row:3; overflow:visible; border-right:0; }
+  }
+  @media (max-width: 600px) {
+    header { gap:10px; padding:0 14px; }
+    header .logo { font-size:.68rem; letter-spacing:1.5px; line-height:1.15; flex:1 1 0; min-width:0; }
+    header h1 { font-size:.62rem; line-height:1.2; flex:1 1 0; min-width:0; text-align:right; }
+    aside { padding:16px 14px 40px; }
+    .lead { font-size:.78rem; letter-spacing:2px; }
+    .kpi .v { font-size:1.25rem; }
+    .row { flex-wrap:wrap; }
+    .legend { font-size:.68rem; line-height:1.45; padding:6px 8px; box-shadow:3px 3px 0 var(--ink); }
+    .legend .t { font-size:.66rem; }
+    .detail dl { grid-template-columns:90px 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="logo">International Housing Markets</span>
+    <h1>Prime Residences of the World</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <aside>
+    <p class="lead">The world's prime and super-prime schemes, mapped by price</p>
+<div class="kpis">
+      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes shown</div></div>
+      <div class="kpi"><div class="v" id="k-c">–</div><div class="l">Cities</div></div>
+      <div class="kpi"><div class="v" id="k-med">–</div><div class="l" id="k-med-l">Median price per sq ft</div></div>
+      <div class="kpi hot"><div class="v" id="k-top">–</div><div class="l" id="k-top-l">Highest headline price</div></div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+
+    <div class="filters">
+      <input class="full" type="search" id="q" placeholder="Search scheme, city, developer, brand">
+      <select id="f-region"><option value="">All regions</option></select>
+      <select id="f-segment"><option value="">All segments</option><option value="super_prime">Super-prime</option><option value="prime">Prime</option></select>
+      <select id="f-status"><option value="">All statuses</option><option value="completed">Completed</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
+      <select id="f-sort"><option value="psf">Sort: price per area</option><option value="headline">Sort: headline price</option><option value="name">Sort: name</option></select>
+      <select class="full" id="city-jump" aria-label="Jump to city"></select>
+    </div>
+    <div class="row">
+      <div class="toggle" id="unit"><button data-u="sqft" class="on">$/sq ft</button><button data-u="sqm">$/sq m</button></div>
+      <label class="chk"><input type="checkbox" id="f-verified"> Sourced only</label>
+      <button class="pill" id="dl">Download CSV</button>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<script>
+const DATA = window.PRIME_SCHEMES || [];
+const META = window.PRIME_META || {};
+const SQM = META.sqft_per_sqm || 10.7639;
+// Orange sequential ramp (light -> dark) on USD per sq ft. Thresholds in $/sq ft.
+const BINS = [
+  { max: 1500, color: '#fed7aa', label: 'Under 1,500' },
+  { max: 3000, color: '#fb923c', label: '1,500 – 3,000' },
+  { max: 6000, color: '#ea580c', label: '3,000 – 6,000' },
+  { max: Infinity, color: '#7c2d12', label: '6,000 and over' },
+];
+const NO_PRICE = '#d1d5db';
+let unit = 'sqft', selected = null, cityPts = {};
+
+const fmtMoney = v => v == null ? '–' : v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'bn' : v >= 1e6 ? '$' + (v/1e6).toFixed(v >= 1e8 ? 0 : 1) + 'm' : '$' + Math.round(v).toLocaleString();
+const area = v => v == null ? null : unit === 'sqft' ? v : v * SQM;
+const fmtArea = v => v == null ? '–' : '$' + Math.round(area(v)).toLocaleString();
+const unitLabel = () => unit === 'sqft' ? 'per sq ft' : 'per sq m';
+const colorFor = psf => psf == null ? NO_PRICE : BINS.find(b => psf < b.max).color;
+const radiusFor = d => d.headline_usd ? Math.min(18, 7 + Math.sqrt(d.headline_usd / 1e7) * 2) : 7;
+const nice = s => (s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.getElementById('meta').textContent =
+  `${META.scheme_count} schemes, ${META.evidence_count} price facts | built ${META.built} | FX ${META.fx_date}`;
+[...new Set(DATA.map(d => d.region))].sort().forEach(r => document.getElementById('f-region').add(new Option(r, r)));
+
+// Map
+const map = L.map('map', { worldCopyJump: true, zoomControl: true }).setView([30, 20], 2);
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors', maxZoom: 16
+}).addTo(map);
+L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const markers = {};
+
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = () => { const el = L.DomUtil.create('div', 'legend'); el.id = 'legend'; return el; };
+legend.addTo(map);
+function drawLegend() {
+  const f = unit === 'sqft' ? 1 : SQM;
+  const r = v => { const x = v * f; const m = Math.pow(10, Math.floor(Math.log10(x)) - 1); return (Math.round(x / m) * m).toLocaleString(); };
+  const lab = b => b.max === Infinity ? `${r(BINS[BINS.length-2].max)} and over`
+    : (b === BINS[0] ? `Under ${r(b.max)}` : `${r(BINS[BINS.indexOf(b)-1].max)} – ${r(b.max)}`);
+  document.getElementById('legend').innerHTML =
+    `<div class="t">USD ${unitLabel()}</div>` +
+    BINS.map(b => `<div><i style="background:${b.color}"></i>${lab(b)}</div>`).join('') +
+    `<div><i style="background:${NO_PRICE}"></i>No price yet</div>` +
+    `<div><i style="background:#fff;outline:1.5px dashed #000;outline-offset:-1px"></i>Unsourced</div>` +
+    `<div style="color:#666;font-style:italic">Size shows the headline price</div>`;
+}
+
+function filtered() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const reg = document.getElementById('f-region').value, seg = document.getElementById('f-segment').value;
+  const st = document.getElementById('f-status').value, ver = document.getElementById('f-verified').checked;
+  const sort = document.getElementById('f-sort').value;
+  const rows = DATA.filter(d =>
+    (!reg || d.region === reg) && (!seg || d.segment === seg) && (!st || d.status === st) && (!ver || d.verified) &&
+    (!q || [d.name, d.city, d.developer, d.brand, d.architect, ...(d.aka||[])].join(' ').toLowerCase().includes(q)));
+  const key = { psf: d => d.psf_usd ?? -1, headline: d => d.headline_usd ?? -1 }[sort];
+  return key ? rows.sort((a, b) => key(b) - key(a)) : rows.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function render() {
+  const rows = filtered();
+  // Markers are created once and restyled, never rebuilt: rebuilding during a fly animation misplaces them.
+  const shown = new Set(rows.map(d => d.id));
+  DATA.forEach(d => {
+    const m = markers[d.id] ||= L.circleMarker([d.lat, d.lon], { fillOpacity: 1 }).on('click', () => select(d.id));
+    if (!shown.has(d.id)) { layer.removeLayer(m); return; }
+    const sel = d.id === selected;
+    m.setRadius(radiusFor(d)).setStyle({
+      fillColor: colorFor(d.psf_usd),
+      color: sel ? '#000' : (d.verified ? '#ffffff' : '#000'), weight: sel ? 4 : (d.verified ? 2 : 1.5),
+      dashArray: d.verified || sel ? null : '3 3'
+    });
+    m.unbindTooltip().bindTooltip(`<div class="tt${d.image_url ? '' : ' noimg'}">${d.image_url ? `<span class="im" style="background-image:url('${esc(d.image_url)}')"></span>` : ''}<div><b>${esc(d.name)}</b><br>${esc(d.city)} | ${d.psf_usd ? fmtArea(d.psf_usd) + ' ' + unitLabel() : 'no price yet'}</div></div>`, { direction: 'top', offset: [0, -8] });
+    if (!layer.hasLayer(m)) layer.addLayer(m);
+  });
+  if (selected && markers[selected] && shown.has(selected)) markers[selected].bringToFront();
+
+  // KPIs
+  const priced = rows.map(d => d.psf_usd).filter(v => v != null).sort((a, b) => a - b);
+  const med = priced.length ? (priced.length % 2 ? priced[(priced.length-1)/2] : (priced[priced.length/2-1] + priced[priced.length/2]) / 2) : null;
+  const top = rows.filter(d => d.headline_usd).sort((a, b) => b.headline_usd - a.headline_usd)[0];
+  document.getElementById('k-n').textContent = rows.length;
+  document.getElementById('k-c').textContent = new Set(rows.map(d => d.city)).size;
+  document.getElementById('k-med').textContent = fmtArea(med);
+  document.getElementById('k-med-l').textContent = `Median price ${unitLabel()} (${priced.length} priced)`;
+  document.getElementById('k-top').textContent = top ? fmtMoney(top.headline_usd) : '–';
+  document.getElementById('k-top-l').textContent = top ? `Highest headline: ${top.name}` : 'Highest headline price';
+
+  // List
+  document.getElementById('count').textContent = `${rows.length} of ${DATA.length} schemes`;
+  document.getElementById('list').innerHTML = rows.map(d => `
+    <div class="item${d.id === selected ? ' sel' : ''}" data-id="${d.id}">
+      <span class="thumb${d.image_url ? '' : ' none'}"${d.image_url ? ` style="background-image:url('${esc(d.image_url)}')"` : ''}>${d.image_url ? '' : esc(d.name[0])}<span class="sw${d.verified ? '' : ' unv'}" style="background:${colorFor(d.psf_usd)}"></span></span>
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${nice(d.segment)} | ${nice(d.status)}</div></div>
+      <div class="p">${d.psf_usd ? fmtArea(d.psf_usd) : '–'}<small>${d.headline_usd ? fmtMoney(d.headline_usd) + ' headline' : unitLabel()}</small></div>
+    </div>`).join('');
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => select(el.dataset.id, true));
+
+  // City jump dropdown (counts follow the current filters)
+  cityPts = {};
+  rows.forEach(d => (cityPts[d.city] ||= []).push([d.lat, d.lon]));
+  document.getElementById('city-jump').innerHTML = `<option value="">Jump to city (${Object.keys(cityPts).length})</option><option value="__world">World view</option>` +
+    Object.keys(cityPts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${cityPts[c].length})</option>`).join('');
+  drawLegend();
+  renderDetail();
+}
+
+function select(id, fly) {
+  selected = id;
+  const d = DATA.find(x => x.id === id);
+  if (fly && d) map.flyTo([d.lat, d.lon], Math.max(map.getZoom(), 14));
+  render();
+  document.querySelector('aside').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sourcesFor(d) {
+  const out = [], seen = new Set();
+  const add = (what, url, label) => { if (url && !seen.has(url)) { seen.add(url); out.push({ what, url, label: label || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] }); } };
+  add('Scheme website', d.website);
+  d.evidence.forEach(e => add(`${nice(e.type)} (${e.date})`, e.source_url, e.source_name));
+  (d.sources || []).forEach(x => add(x.what, x.url, x.label));
+  add('Photo', d.image_page, d.image_credit);
+  return out;
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const d = DATA.find(x => x.id === selected);
+  if (!d) { el.classList.remove('show'); return; }
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  el.innerHTML = `
+    <button class="close" title="Close">×</button>
+    ${d.image_url ? `<div class="hero" style="background-image:url('${esc(d.image_url)}')"></div>
+      <div class="credit">Photo: ${d.image_page ? `<a href="${esc(d.image_page)}" target="_blank" rel="noopener">${esc(d.image_credit || 'source')}</a>` : esc(d.image_credit)}</div>` : ''}
+    <div class="body">
+    <h2>${esc(d.name)}</h2>
+    <div class="sub">${esc(d.city)}, ${esc(d.country)} | ${nice(d.segment)} | ${nice(d.status)}${d.verified ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
+    <dl>
+      ${f('Price ' + unitLabel(), d.psf_usd ? `${fmtArea(d.psf_usd)}${d.psf_low_usd !== d.psf_high_usd ? ` <span style="color:#666">(range ${fmtArea(d.psf_low_usd)} – ${fmtArea(d.psf_high_usd)})</span>` : ''}` : '')}
+      ${f('Headline', d.headline_usd ? `${fmtMoney(d.headline_usd)} ${nice(d.headline_type)} | ${esc(d.headline_desc)} (${esc(d.headline_date)})` : '')}
+      ${f('Developer', esc(d.developer))}${f('Architect', esc(d.architect))}${f('Brand', esc(d.brand))}
+      ${f('Completed', esc(d.year))}${f('Units', esc(d.units))}${f('Also known as', esc(d.aka.join(', ')))}
+      ${f('Website', d.website ? `<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>` : '')}
+      ${f('Notes', esc(d.notes))}${f('Scheme ID', d.id)}
+    </dl>
+    <h3>Price evidence (${d.evidence.length})</h3>
+    ${d.evidence.length ? d.evidence.map(e => `<div class="ev">
+      <b>${nice(e.type)}</b> | ${esc(e.date)} | ${e.price_local ? e.currency + ' ' + Math.round(e.price_local).toLocaleString() + ' (' + fmtMoney(e.price_usd) + ')' : e.psf_low_usd ? fmtArea(e.psf_low_usd) + ' – ' + fmtArea(e.psf_high_usd) + ' ' + unitLabel() : ''}
+      ${e.unit_desc ? '<br>' + esc(e.unit_desc) : ''}
+      <br>${nice(e.source_type)}: ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">${esc(e.source_name || e.source_url)}</a>` : esc(e.source_name) + ' <span class="tag unv">No source link</span>'}
+      <span class="tag">${esc(e.confidence)} confidence</span>
+      ${e.notes ? `<br><span style="color:#666">${esc(e.notes)}</span>` : ''}</div>`).join('') : '<div class="ev" style="color:#666">No price evidence yet.</div>'}
+    <h3>Sources</h3>
+    ${sourcesFor(d).length ? sourcesFor(d).map(x => `<div class="ev">${esc(x.what)}: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></div>`).join('') : '<div class="ev" style="color:#666">No source links yet.</div>'}
+    </div>`;
+  el.classList.add('show');
+  el.querySelector('.close').onclick = () => { selected = null; render(); };
+}
+
+function downloadCsv() {
+  const cols = ['id','name','city','country','region','lat','lon','developer','architect','brand','segment','status','year','units','psf_usd','psf_low_usd','psf_high_usd','headline_usd','headline_type','headline_date','verified','evidence_count','website','sources'];
+  const q = v => { const s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [cols.join(','), ...filtered().map(d => cols.map(c => q(c === 'sources' ? sourcesFor(d).map(x => x.url) : d[c])).join(','))].join('\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'prime_schemes.csv' });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+['q','f-region','f-segment','f-status','f-sort','f-verified'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.querySelectorAll('#unit button').forEach(b => b.onclick = () => {
+  unit = b.dataset.u; document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+document.getElementById('dl').onclick = downloadCsv;
+document.getElementById('city-jump').onchange = e => {
+  const c = e.target.value; e.target.value = '';
+  if (c === '__world') return map.flyTo([30, 20], 2);
+  const pts = cityPts[c]; if (!pts) return;
+  pts.length === 1 ? map.flyTo(pts[0], 14) : map.flyToBounds(pts, { padding: [80, 80], maxZoom: 15 });
+};
+render();
+</script>
+</body>
+</html>
