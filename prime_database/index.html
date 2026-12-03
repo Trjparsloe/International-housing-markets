@@ -194,10 +194,42 @@ document.getElementById('meta').textContent =
 [...new Set(DATA.map(d => d.region))].sort().forEach(r => document.getElementById('f-region').add(new Option(r, r)));
 
 // Map
-// Smoother zoom: canvas markers (one layer instead of 174 SVG nodes), half-step wheel zoom,
-// and tiles fetched only once a zoom ends rather than at every intermediate level.
-const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas: true,
-  zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, wheelDebounceTime: 25 }).setView([30, 20], 2);
+// Smoother zoom: canvas markers (one layer instead of 174 SVG nodes), a continuous wheel zoom (below)
+// in place of Leaflet's stepped one, and tiles fetched only once a zoom ends rather than at every level.
+const map = L.map('map', { worldCopyJump: true, zoomControl: true, preferCanvas: true, scrollWheelZoom: false,
+  zoomSnap: 0, zoomDelta: 0.5 }).setView([30, 20], 2);
+
+// Continuous wheel / trackpad zoom: each wheel event moves a target zoom, and every animation frame eases the
+// map a quarter of the way towards it, keeping the point under the cursor fixed. Existing tiles and dots are
+// scaled during the glide; new tiles load once on finish (one zoomstart ... zoomend pair per gesture).
+(() => {
+  let wz = null;
+  const frame = () => {
+    const z = map.getZoom(), dz = wz.target - z;
+    const nz = Math.abs(dz) < 0.002 ? wz.target : z + dz * 0.25;
+    const half = map.getSize().divideBy(2);
+    const offset = wz.point.subtract(half).multiplyBy(1 - 1 / map.getZoomScale(nz, z));
+    map._move(map.containerPointToLatLng(half.add(offset)), nz);
+    if (nz === wz.target && wz.idle) { map._moveEnd(true); wz = null; return; }
+    wz.raf = requestAnimationFrame(frame);
+  };
+  map.getContainer().addEventListener('wheel', e => {
+    e.preventDefault();
+    let px = e.deltaMode === 1 ? e.deltaY * 20 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    if (e.ctrlKey) px *= 3;  // trackpad pinch arrives as small ctrl+wheel deltas
+    if (!wz) {
+      map._stop();
+      map._moveStart(true, false);
+      wz = { target: map.getZoom() };
+      wz.raf = requestAnimationFrame(frame);
+    }
+    wz.point = map.mouseEventToContainerPoint(e);
+    wz.target = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), wz.target - px / 160));
+    wz.idle = false;
+    clearTimeout(wz.timer);
+    wz.timer = setTimeout(() => { if (wz) wz.idle = true; }, 120);
+  }, { passive: false });
+})();
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
 const TILE_OPTS = { maxZoom: 16, updateWhenZooming: false, keepBuffer: 4 };
 L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
