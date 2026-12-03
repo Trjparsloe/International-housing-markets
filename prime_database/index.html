@@ -105,6 +105,9 @@
   .leaflet-tooltip .tt .im { width:56px; height:44px; background:var(--soft) center/cover no-repeat; flex:none; }
   .leaflet-tooltip .tt.noimg { padding-left:10px; }
   .leaflet-bar { border:2px solid var(--ink) !important; border-radius:0 !important; }
+  /* Dots fade out while a zoom animates (instead of stretching and snapping back), then fade back in. */
+  .leaflet-overlay-pane { transition:opacity .18s ease; }
+  .leaflet-overlay-pane.zooming { opacity:0; transition:none; }
   .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
   @media (max-width: 900px) {
     .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
@@ -201,6 +204,9 @@ L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
   ...TILE_OPTS, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
 }).addTo(map);
 L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', TILE_OPTS).addTo(map);
+const overlayPane = map.getPane('overlayPane');
+map.on('zoomstart', () => overlayPane.classList.add('zooming'));
+map.on('zoomend', () => overlayPane.classList.remove('zooming'));
 const layer = L.layerGroup().addTo(map);
 const markers = {};
 
