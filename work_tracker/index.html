@@ -130,6 +130,14 @@
   .prio .x{line-height:1.6;color:#333;margin-top:3px}
   .tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;border:2px solid var(--ink);padding:2px 8px;white-space:nowrap}
   .tag.Content{background:var(--yellow)}.tag.Site{background:#fff}.tag.Project{background:var(--ink);color:#fff}
+  .tag.Video{background:var(--orange);color:#fff}.tag.Career{background:#fff;box-shadow:3px 3px 0 var(--orange)}
+
+  /* next steps: unordered */
+  .next{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .next li{border:2px solid var(--ink);padding:14px 16px 14px 44px;position:relative;background:#fff}
+  .next li::before{content:"";position:absolute;left:14px;top:17px;width:14px;height:14px;border:2px solid var(--ink);background:#fff}
+  .next .t{font-weight:800;font-size:1.05rem;color:var(--ink);margin-bottom:8px}
+  .next .x{line-height:1.5;color:#333;font-size:.92rem;margin-bottom:10px}
 
   /* activity chart + log */
   .chartwrap{position:relative;border:2px solid var(--ink);padding:16px 16px 8px}
@@ -247,12 +255,17 @@
   </section>
 
   <section>
-    <div class="sh"><span class="n">04</span><h3>Priorities</h3><span class="ln"></span><span class="aside">in order</span></div>
+    <div class="sh"><span class="n">04</span><h3>Next steps</h3><span class="ln"></span><span class="aside">in no particular order</span></div>
+    <ul class="next" id="next"></ul>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">05</span><h3>Priorities</h3><span class="ln"></span><span class="aside">in order</span></div>
     <ol class="prio" id="prio"></ol>
   </section>
 
   <section>
-    <div class="sh"><span class="n">05</span><h3>Activity</h3><span class="ln"></span><span class="aside">commits per month. Click a bar to filter the log</span></div>
+    <div class="sh"><span class="n">06</span><h3>Activity</h3><span class="ln"></span><span class="aside">commits per month. Click a bar to filter the log</span></div>
     <div class="chartwrap" id="chart"><div class="tip" id="tip"></div></div>
     <div class="logtools">
       <input type="search" id="q" placeholder="Search commits…" aria-label="Search commits">
@@ -381,6 +394,9 @@ $("achmore").onclick=()=>{const c=$("ach").classList.toggle("collapsed");$("achm
 /* ---------- under construction ---------- */
 $("build").innerHTML=T.construction.map(c=>`<div class="card"><h4>${esc(c.t)}<span>${c.progress}%</span></h4>
   <div class="bar" role="progressbar" aria-valuenow="${c.progress}" aria-valuemin="0" aria-valuemax="100"><b style="width:${c.progress}%"></b></div><p>${esc(c.n)}</p></div>`).join("");
+
+/* ---------- next steps ---------- */
+$("next").innerHTML=(T.nextSteps||[]).map(p=>`<li><div class="t">${esc(p.t)}</div>${p.n?`<div class="x">${esc(p.n)}</div>`:""}<span class="tag ${esc(p.tag)}">${esc(p.tag)}</span></li>`).join("");
 
 /* ---------- priorities ---------- */
 $("prio").innerHTML=T.priorities.map(p=>`<li><div><div class="t">${esc(p.t)}</div>${p.n?`<div class="x">${esc(p.n)}</div>`:""}</div><span class="tag ${esc(p.tag)}">${esc(p.tag)}</span></li>`).join("");

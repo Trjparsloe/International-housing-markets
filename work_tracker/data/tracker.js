@@ -20,6 +20,7 @@ window.IHM_TRACKER = {
     { name: "Italy",    status: "planned" },
     { name: "Hong Kong", status: "planned" },
     { name: "Netherlands", status: "planned" },
+    { name: "Career", status: "planned" },
   ],
 
   stats: [
@@ -63,6 +64,18 @@ window.IHM_TRACKER = {
       n: "Left over from the November review: sharing previews (only Ireland has them), duplicated CSS, a shared header across pages, and lowercase link names." },
     { t: "Italy and Hong Kong", progress: 15,
       n: "Early pages on the original layout. Hong Kong is missing most of its photos, so both stay hidden until they're rebuilt." },
+  ],
+
+  // Next steps: no particular order. tag picks the label colour (Video, Career, Site, Content, Project).
+  nextSteps: [
+    { t: "Video title banner for the front page", tag: "Video",
+      n: "Swap the homepage photo carousel for a video banner, as on the Ireland page." },
+    { t: "Film the introduction", tag: "Video", n: "" },
+    { t: "Film one of the blogs", tag: "Video", n: "" },
+    { t: "Career posts and write-up", tag: "Career",
+      n: "Part of the career project." },
+    { t: "Meeting with Charmin", tag: "Career",
+      n: "For the career project." },
   ],
 
   priorities: [
