@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Work tracker | International Housing Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<script src="data/tracker.js"></script>
+<script src="data/commits.js"></script>
+<style>
+  /* International Housing Markets theme: Petrona, black and white, orange accent, Bauhaus hard edges. */
+  :root{
+    --font:"Petrona",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,serif;
+    --orange:#f97316;--orange-d:#c2410c;--yellow:#facc15;--ink:#000;--text:#212121;--muted:#666;--line:#eee;--soft:#f5f5f5;--grey:#d1d5db;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;font-family:var(--font);color:var(--text);background:#fff}
+  a{color:inherit}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:28px;height:60px;padding:0 28px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+  header.top .logo{font-weight:800;text-transform:uppercase;letter-spacing:3px;font-size:.9rem;color:var(--ink);text-decoration:none}
+  header.top h1{margin:0;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--orange)}
+  header.top .meta{margin-left:auto;font-size:.75rem;color:var(--muted);font-style:italic}
+  @media(max-width:600px){header.top{gap:14px;padding:0 16px}header.top .meta{display:none}header.top .logo{font-size:.72rem;letter-spacing:2px}main{padding:28px 1.1rem 70px}}
+  main{max-width:1100px;margin:0 auto;padding:40px 2rem 80px;transition:padding .2s}
+  body.aqopen main{padding-right:360px;max-width:1420px}
+  @media(max-width:1180px){body.aqopen main{padding-right:2rem;max-width:1100px}}
+
+  .hero h2{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:900;line-height:1.05;margin:0 0 14px;color:var(--ink);max-width:16ch}
+  .hero h2 em{font-style:normal;background:var(--orange);color:#fff;padding:0 .18em;box-shadow:5px 5px 0 var(--ink)}
+  .lead{font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:4px;line-height:1.4;color:var(--ink);border-left:3px solid var(--orange);padding-left:16px;margin:0 0 22px}
+  .hero p{line-height:1.7;max-width:64ch;margin:0 0 26px;color:#333}
+
+  /* 80 markets bar, with a cat pacing along the top */
+  .goal{margin:6px 0 34px}
+  .goal .lbl{display:flex;justify-content:space-between;font-size:.8rem;text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:28px}
+  .goal .track{position:relative;height:26px;border:3px solid var(--ink);background:#fff;box-shadow:6px 6px 0 var(--ink)}
+  .goal .fill{position:absolute;inset:0 auto 0 0;background:var(--orange);border-right:3px solid var(--ink)}
+  .goal .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),#0002 calc(12.5% - 1px),#0002 12.5%)}
+  .barcat{position:absolute;bottom:100%;left:0;width:34px;height:24px;animation:pace 46s linear infinite;cursor:pointer}
+  .barcat svg{display:block;overflow:visible;animation:faceflip 46s steps(1) infinite}
+  @keyframes pace{0%{left:0}47%{left:calc(100% - 34px)}53%{left:calc(100% - 34px)}100%{left:0}}
+  @keyframes faceflip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 52px}
+  .kpi{border:2px solid var(--ink);padding:12px 14px;background:#fff}
+  .kpi .v{font-size:2.1rem;font-weight:900;line-height:1.05;color:var(--ink)}
+  .kpi .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+  .kpi.hot{background:var(--orange);box-shadow:6px 6px 0 var(--ink)}
+  .kpi.hot .v,.kpi.hot .l{color:#fff}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+  section{margin:0 0 60px}
+  .sh{display:flex;align-items:baseline;gap:14px;margin:0 0 20px}
+  .sh .n{font-weight:900;font-size:.8rem;background:var(--ink);color:#fff;padding:3px 8px;letter-spacing:1px}
+  .sh h3{margin:0;font-size:1.1rem;font-weight:800;text-transform:uppercase;letter-spacing:4px;color:var(--ink)}
+  .sh .ln{flex:1;border-bottom:2px solid var(--ink);transform:translateY(-4px)}
+  .sh .aside{font-size:.8rem;color:var(--muted);font-style:italic}
+
+  /* the street */
+  .street{border:3px solid var(--ink);background:linear-gradient(#fff7ed,#fff 70%);overflow-x:auto;position:relative}
+  .street svg{display:block;min-width:760px;width:100%;height:auto}
+  .street .fac{fill:#fff;stroke:var(--ink);stroke-width:2}
+  .street .roof{fill:var(--ink)}
+  .street .w{fill:#e5e7eb;stroke:var(--ink);stroke-width:1}
+  .street .w.lit{fill:var(--yellow);animation:flick 7s ease-in-out infinite}
+  @keyframes flick{0%,92%,100%{opacity:1}95%{opacity:.55}}
+  .street .door{fill:var(--orange);stroke:var(--ink);stroke-width:1}
+  .street .scaf line{stroke:var(--orange-d);stroke-width:1.6}
+  .street .plot{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4}
+  .street .sign{fill:var(--yellow);stroke:var(--ink);stroke-width:1.4}
+  .street .signtx{font:700 7px var(--font);letter-spacing:1px;text-anchor:middle}
+  .street .name{font:800 11px var(--font);letter-spacing:1.5px;text-transform:uppercase;text-anchor:middle;fill:var(--ink)}
+  .street .sub{font:italic 9.5px var(--font);text-anchor:middle;fill:var(--muted)}
+  .street .ground{stroke:var(--ink);stroke-width:3}
+  .street .kerb{stroke:var(--ink);stroke-width:1;stroke-dasharray:14 8}
+  .street .crane line{stroke:var(--ink);stroke-width:1.4}
+  .street a .bld{cursor:pointer}
+  .street a:hover .fac{fill:#fff7ed}
+  .street .rise{transform-box:fill-box;transform-origin:50% 100%;animation:rise .7s cubic-bezier(.2,.8,.3,1.2) both}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .street .jib{animation:jib 9s ease-in-out infinite alternate}
+  @keyframes jib{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:6px}
+
+  /* cats */
+  .kitty{cursor:pointer}
+  .kitty .b{fill:var(--kc,#fff);stroke:var(--ink);stroke-width:.9;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .kitty .t{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .kitty .crate{fill:#fff;stroke:var(--orange-d);stroke-width:1.1;vector-effect:non-scaling-stroke}
+  .kitty .sling{fill:none;stroke:var(--orange-d);stroke-width:.8;vector-effect:non-scaling-stroke}
+  .kitty .eye{fill:var(--ink);stroke:none}.kitty.black .eye{fill:var(--yellow)}
+  .kitty .zz{fill:var(--muted);stroke:none;font:600 6px var(--font)}
+  .miaow{position:absolute;z-index:5;pointer-events:none;font-weight:800;font-size:.8rem;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:2px 8px;transform:translate(-50%,-120%);animation:miaow 1.4s ease forwards}
+  @keyframes miaow{0%{opacity:0;transform:translate(-50%,-90%)}15%{opacity:1;transform:translate(-50%,-125%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
+
+  /* achievements timeline */
+  .tl{list-style:none;margin:0;padding:0 0 0 28px;border-left:3px solid var(--ink);position:relative}
+  .tl li{position:relative;margin:0 0 22px}
+  .tl li::before{content:"";position:absolute;left:-38px;top:6px;width:14px;height:14px;background:#fff;border:3px solid var(--ink)}
+  .tl li.big::before{background:var(--orange)}
+  .tl .d{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-weight:700}
+  .tl .t{font-size:1.15rem;font-weight:800;color:var(--ink);margin:2px 0 4px}
+  .tl .x{line-height:1.6;color:#333;max-width:70ch}
+  .tl.collapsed li:nth-child(n+6){display:none}
+  .pill{font:inherit;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .pill:hover{background:var(--orange);color:#fff}
+  .pill:active{transform:translate(3px,3px);box-shadow:none}
+
+  /* under construction */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:760px){.cards{grid-template-columns:1fr}}
+  .card{border:2px solid var(--ink);padding:16px 18px;background:#fff}
+  .card h4{margin:0 0 6px;font-size:1.1rem;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;gap:10px}
+  .card h4 span{font-size:.9rem;color:var(--orange-d)}
+  .card p{margin:10px 0 0;line-height:1.6;color:#333;font-size:.95rem}
+  .bar{height:14px;border:2px solid var(--ink);background:#fff;position:relative;overflow:hidden}
+  .bar b{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,var(--orange) 0 8px,#fb923c 8px 16px);background-size:22.6px 22.6px;animation:stripes 1.2s linear infinite;border-right:2px solid var(--ink)}
+  @keyframes stripes{to{background-position:22.6px 0}}
+
+  /* priorities */
+  .prio{list-style:none;margin:0;padding:0;counter-reset:p}
+  .prio li{counter-increment:p;display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .prio li::before{content:counter(p,decimal-leading-zero);font-size:2rem;font-weight:900;line-height:1;color:var(--ink)}
+  .prio li:first-child::before{color:var(--orange)}
+  .prio .t{font-weight:800;font-size:1.1rem;color:var(--ink)}
+  .prio .x{line-height:1.6;color:#333;margin-top:3px}
+  .tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;border:2px solid var(--ink);padding:2px 8px;white-space:nowrap}
+  .tag.Content{background:var(--yellow)}.tag.Site{background:#fff}.tag.Project{background:var(--ink);color:#fff}
+
+  /* activity chart + log */
+  .chartwrap{position:relative;border:2px solid var(--ink);padding:16px 16px 8px}
+  .chartwrap svg{display:block;width:100%;height:auto}
+  .chartwrap .bar-m{fill:var(--ink);cursor:pointer}
+  .chartwrap .bar-m.sel{fill:var(--orange)}
+  .chartwrap .hit{fill:transparent;cursor:pointer}
+  .chartwrap .hit:hover + .bar-m,.chartwrap .bar-m:hover{fill:var(--orange)}
+  .chartwrap .axis{stroke:var(--ink);stroke-width:1.5}
+  .chartwrap .grid{stroke:#e5e5e5;stroke-width:1}
+  .chartwrap text{font:11px var(--font);fill:var(--muted)}
+  .chartwrap text.val{font-weight:800;fill:var(--ink)}
+  .chartwrap text.yr{font-weight:700;fill:var(--ink);letter-spacing:1px}
+  .tip{position:absolute;pointer-events:none;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 10px;font-size:.8rem;line-height:1.4;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3}
+  .tip b{font-size:.95rem}
+  .logtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 10px}
+  .logtools input{font:inherit;font-size:.9rem;padding:8px 10px;border:2px solid var(--ink);border-radius:0;min-width:240px}
+  .logtools input:focus{outline:none;border-color:var(--orange)}
+  .logtools .chip{font-size:.8rem;font-weight:700;background:var(--orange);color:#fff;border:2px solid var(--ink);padding:4px 10px;cursor:pointer}
+  .logtools .count{font-size:.8rem;color:var(--muted);margin-left:auto;font-style:italic}
+  table.log{width:100%;border-collapse:collapse;font-size:.9rem}
+  table.log td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.log td.d{white-space:nowrap;color:var(--muted);width:100px}
+  table.log td.f{white-space:nowrap;color:var(--muted);text-align:right;width:80px;font-size:.8rem}
+  table.log code{font-size:.75rem;color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:22px 28px;font-size:.8rem;color:var(--muted);font-style:italic}
+
+  /* ================= SIDE AQUARIUM ================= */
+  #aq{position:fixed;right:22px;bottom:22px;width:306px;z-index:30;font-family:var(--font)}
+  #aq .lid{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:7px 8px 7px 14px;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:3px;border:3px solid var(--ink)}
+  #aq .lid .sp{flex:1}
+  #aq .lid button{background:var(--orange);border:2px solid #fff;color:#fff;font:inherit;font-size:.68rem;letter-spacing:1px;padding:2px 10px;cursor:pointer}
+  #aq .lid button:hover{background:#fff;color:var(--ink)}
+  #aq .glass{position:relative;height:366px;background:linear-gradient(#EEF7FC 0,#EEF7FC 46px,#CCEBF9 46px);border:3px solid var(--ink);border-top:0;overflow:hidden;box-shadow:6px 6px 0 var(--orange)}
+  #aq .surf{position:absolute;left:0;right:0;top:0;height:62px;z-index:4;pointer-events:none;overflow:hidden}
+  #aq .surf .waves{position:absolute;left:0;top:36px;width:200%;height:22px;animation:surfwave 6s linear infinite}
+  #aq .surf .waves.b{top:40px;opacity:.55;animation-duration:9s;animation-direction:reverse}
+  @keyframes surfwave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  #aq .surfer{position:absolute;left:0;top:0;will-change:transform;pointer-events:auto;cursor:pointer}
+  #aq .critter{position:absolute;left:0;top:0;z-index:4;will-change:transform;cursor:pointer}
+  #aq .crab .leg{transform-box:fill-box;transform-origin:50% 0;animation:crableg .18s ease-in-out infinite alternate}
+  #aq .crab .leg.o{animation-delay:-.09s}
+  #aq .crab.still .leg{animation-play-state:paused}
+  @keyframes crableg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+  #aq .crab .claw{transform-box:fill-box;transform-origin:50% 100%;animation:snap 1.4s ease-in-out infinite}
+  #aq .crab .claw.r{animation-delay:-.7s}
+  @keyframes snap{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-16deg)}90%{transform:rotate(6deg)}}
+  #aq .star{z-index:4;transform-origin:50% 50%;animation:starbreathe 5s ease-in-out infinite alternate}
+  #aq .star.wiggle svg{animation:starwig .6s ease-in-out}
+  @keyframes starbreathe{from{transform:rotate(-6deg) scale(.97)}to{transform:rotate(8deg) scale(1.03)}}
+  @keyframes starwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}
+  #aq svg.reef{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
+  #aq .front{z-index:3}
+  #aq .fishes{position:absolute;inset:0;z-index:2}
+  #aq .fish{position:absolute;left:0;top:0;will-change:transform;cursor:pointer}
+  #aq .fish svg{display:block;overflow:visible}
+  #aq .tail{transform-box:fill-box;animation:wag .45s ease-in-out infinite alternate}
+  @keyframes wag{from{transform:skewY(-14deg) scaleX(.85)}to{transform:skewY(14deg) scaleX(1)}}
+  #aq .flip{transform-box:fill-box;transform-origin:30% 10%;animation:paddle 1.3s ease-in-out infinite alternate}
+  #aq .flip.back{transform-origin:90% 10%;animation-delay:-.65s}
+  @keyframes paddle{from{transform:rotate(-18deg)}to{transform:rotate(16deg)}}
+  #aq .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+  #aq .sway.b{animation-duration:5.5s;animation-delay:-2s}
+  #aq .sway.c{animation-duration:3.6s;animation-delay:-1s}
+  @keyframes sway{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+  #aq .polyp{transform-box:fill-box;transform-origin:50% 100%;animation:polyp 2.6s ease-in-out infinite alternate}
+  @keyframes polyp{from{transform:scaleY(.82)}to{transform:scaleY(1.08)}}
+  #aq .bubble{position:absolute;z-index:2;border:1.3px solid #fff;border-radius:50%;opacity:.9;animation:bub 4s ease-in forwards;pointer-events:none}
+  @keyframes bub{0%{transform:translate(0,0);opacity:.95}50%{transform:translate(4px,-120px)}100%{transform:translate(-2px,-260px);opacity:0}}
+  #aq.min .glass{display:none}
+  @media(max-width:700px){#aq{width:260px;right:12px;bottom:12px}#aq .glass{height:300px}}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important}
+  }
+  @media print{#aq,.barcat{display:none!important}body.aqopen main{padding-right:2rem}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../Index.html">International Housing Markets</a>
+  <h1>Work tracker</h1>
+  <span class="meta" id="updated"></span>
+</header>
+
+<main>
+  <div class="hero">
+    <p class="lead">Around the World in 80 Housing Markets</p>
+    <h2>The work so far, <em>and what's next</em></h2>
+    <p>A running record of the International Housing Markets project: what's been published, what's on the drawing board and where it's heading. Achievements are drawn from the site's git history.</p>
+  </div>
+
+  <div class="goal">
+    <div class="lbl"><span id="goal-l"></span><span id="goal-r"></span></div>
+    <div class="track"><div class="fill" id="goal-fill"></div><div class="ticks"></div><div class="barcat" id="barcat" title="Pet the cat"></div></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <div class="sh"><span class="n">01</span><h3>The street</h3><span class="ln"></span><span class="aside">one building per market. Click to visit</span></div>
+    <div class="street" id="street"></div>
+    <div class="legend"><span><i style="background:var(--yellow)"></i>Published</span><span><i style="background:var(--orange)"></i>Under construction</span><span><i style="border-style:dashed"></i>Planned plot</span></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">02</span><h3>Achievements</h3><span class="ln"></span></div>
+    <ul class="tl collapsed" id="ach"></ul>
+    <button class="pill" id="achmore" type="button">Show all</button>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">03</span><h3>Under construction</h3><span class="ln"></span></div>
+    <div class="cards" id="build"></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">04</span><h3>Priorities</h3><span class="ln"></span><span class="aside">in order</span></div>
+    <ol class="prio" id="prio"></ol>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">05</span><h3>Activity</h3><span class="ln"></span><span class="aside">commits per month. Click a bar to filter the log</span></div>
+    <div class="chartwrap" id="chart"><div class="tip" id="tip"></div></div>
+    <div class="logtools">
+      <input type="search" id="q" placeholder="Search commits…" aria-label="Search commits">
+      <span class="chip" id="mchip" hidden></span>
+      <span class="count" id="lcount"></span>
+    </div>
+    <table class="log"><tbody id="log"></tbody></table>
+    <p><button class="pill" id="logmore" type="button">Show all commits</button></p>
+  </section>
+</main>
+<footer>International Housing Markets · work tracker · unlisted page, not linked from the site</footer>
+
+<script>
+(function(){
+const T=window.IHM_TRACKER, C=(window.IHM_COMMITS||[]).slice();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtD=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fmtM=m=>new Date(m+"-01T00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- cats (adapted from the Hometrack tracker) ---------- */
+const CATCOL={white:"#fff",ginger:"#fdba74",grey:"#d1d5db",black:"#212121"};
+const sm=t=>RM?"":t;
+function catEyes(cx,cy,sleep){
+  if(sleep)return`<path class="t" style="stroke-width:.7" d="M${cx-2.6},${cy} q.9,.8 1.8,0 M${cx+.8},${cy} q.9,.8 1.8,0"/>`;
+  const d=(Math.random()*5).toFixed(1);
+  return[cx-1.5,cx+1.5].map(x=>`<ellipse class="eye" cx="${x}" cy="${cy}" rx=".65" ry=".85">${sm(`<animate attributeName="ry" values=".85;.85;.08;.85" keyTimes="0;.93;.96;1" dur="5s" begin="${d}s" repeatCount="indefinite"/>`)}</ellipse>`).join("");}
+function catHead(cx,cy,sleep){return`<path class="b" d="M${cx-3.6},${cy} C${cx-3.6},${cy-2} ${cx-3.5},${cy-3} ${cx-3.2},${cy-6} L${cx-1},${cy-3.4} L${cx+1},${cy-3.4} L${cx+3.2},${cy-6} C${cx+3.5},${cy-3} ${cx+3.6},${cy-2} ${cx+3.6},${cy} A3.6,3.1 0 0 1 ${cx-3.6},${cy} Z"/>${catEyes(cx,cy-.3,sleep)}`;}
+function swish(x,y,a,dur){return sm(`<animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};${a} ${x} ${y};0 ${x} ${y}" dur="${dur}s" begin="-${(Math.random()*dur).toFixed(1)}s" repeatCount="indefinite"/>`);}
+// pose: sit | sleep | walk | crate | peek. (x,y) = where the paws touch.
+function cat(pose,x,y,o={}){const col=o.col||"white",s=o.s||1,f=o.flip?-1:1;let b="";
+  if(pose==="sit")b=`<path class="t" d="M4.5,-1 C10,-1 10,-7 8,-10">${swish(4.5,-1,-16,3.2)}</path>
+    <path class="b" d="M-5,0 C-6,-6 -4,-10 0,-10 C4,-10 6,-6 5,0 Z"/><path class="t" style="stroke-width:.7" d="M-1.6,0 v-2.5 M1.6,0 v-2.5"/>${catHead(0,-12.6)}`;
+  else if(pose==="sleep")b=`<path class="t" d="M-7.5,-.6 C-12,-.6 -12,-4.5 -9,-5">${swish(-7.5,-.6,10,5)}</path>
+    <path class="b" d="M-8,0 C-8,-6 -2,-7 2,-7 C6,-7 8.5,-4 8.5,0 Z"/>${catHead(6.2,-5.6,true)}
+    ${sm(`<text class="zz" x="9" y="-11">z<animate attributeName="y" values="-9;-17" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/></text>`)}`;
+  else if(pose==="walk"){const leg=(lx,ph)=>`<line class="t" x1="${lx}" y1="-4.5" x2="${lx}" y2="0">${sm(`<animateTransform attributeName="transform" type="rotate" values="${ph?18:-18} ${lx} -4.5;${ph?-18:18} ${lx} -4.5;${ph?18:-18} ${lx} -4.5" dur=".7s" repeatCount="indefinite"/>`)}</line>`;
+    b=`${leg(-4.5,0)}${leg(-2,1)}${leg(3,1)}${leg(5.5,0)}<path class="t" d="M-6.5,-8 C-11,-9 -11,-15 -8.5,-17">${swish(-6.5,-8,12,1.4)}</path>
+    <ellipse class="b" cx="0" cy="-7.5" rx="7.4" ry="3.6"/>${catHead(7.4,-10.4)}`;}
+  else if(pose==="crate")b=`<path class="sling" d="M0,0 L-6.5,9 M0,0 L6.5,9"/><path class="t" d="M6,10 C10.5,9 11.5,3.5 9,1.5">${swish(6,10,-18,2.6)}</path>
+    ${catHead(0,7.4)}<rect class="crate" x="-7.5" y="9" width="15" height="8.5"/><path class="sling" d="M-7.5,13.2 h15 M-2.5,9 v8.5 M2.5,9 v8.5"/>
+    <ellipse class="b" cx="-2.6" cy="9" rx="1.6" ry="1.1"/><ellipse class="b" cx="2.6" cy="9" rx="1.6" ry="1.1"/>`;
+  else if(pose==="peek")b=catHead(0,-3.1);
+  const inner=pose==="crate"?`<g>${sm(`<animateTransform attributeName="transform" type="rotate" values="-5 0 0;5 0 0;-5 0 0" dur="2.8s" repeatCount="indefinite"/>`)}${b}</g>`:b;
+  return`<g class="kitty ${col}" style="--kc:${CATCOL[col]}" transform="translate(${x},${y}) scale(${(s*f).toFixed(2)},${s})">${inner}</g>`;}
+
+// click any cat for a miaow
+const MEOWS=["miaow","mrrp?","prrr","meow!","…","mew"];
+document.addEventListener("click",ev=>{const k=ev.target.closest(".kitty,.barcat");if(!k)return;ev.preventDefault();ev.stopPropagation();
+  const r=k.getBoundingClientRect(),m=document.createElement("div");m.className="miaow";m.textContent=MEOWS[Math.floor(Math.random()*MEOWS.length)];
+  m.style.position="fixed";m.style.left=(r.left+r.width/2)+"px";m.style.top=r.top+"px";document.body.appendChild(m);setTimeout(()=>m.remove(),1450);},true);
+
+/* ---------- header, goal bar, KPIs ---------- */
+$("updated").textContent="Updated "+fmtD(T.updated);
+const done=T.street.filter(s=>s.status==="done").length;
+$("goal-l").textContent=`${done} of ${T.goal} markets`;
+$("goal-r").textContent=`${Math.round(done/T.goal*100)}%`;
+$("goal-fill").style.width=(done/T.goal*100)+"%";
+$("barcat").innerHTML=`<svg width="34" height="24" viewBox="-12 -20 24 21">${cat("walk",0,0,{col:"ginger",s:1})}</svg>`;
+$("kpis").innerHTML=T.stats.map(s=>`<div class="kpi${s.hot?" hot":""}"><div class="v">${esc(s.v)}</div><div class="l">${esc(s.l)}</div></div>`).join("");
+
+/* ---------- the street ---------- */
+(function street(){
+  const S=T.street,step=112,pad=46,ground=176,W=pad*2+S.length*step,H=ground+44,bw=70;
+  const ROOFS=["flat","pitched","saw","parapet","pitched","flat","gable"];
+  const roof=(t,x,y,w)=>t==="pitched"?`M${x-4},${y} L${x+w/2},${y-w*.38} L${x+w+4},${y} Z`
+    :t==="gable"?`M${x-3},${y} L${x+w*.25},${y-w*.26} L${x+w*.75},${y-w*.26} L${x+w+3},${y} Z`
+    :t==="saw"?`M${x},${y} L${x},${y-16} L${x+w/3},${y} L${x+w/3},${y-16} L${x+2*w/3},${y} L${x+2*w/3},${y-16} L${x+w},${y} Z`
+    :t==="parapet"?`M${x-2},${y} L${x-2},${y-8} L${x+12},${y-8} L${x+12},${y-4} L${x+w-12},${y-4} L${x+w-12},${y-8} L${x+w+2},${y-8} L${x+w+2},${y} Z`
+    :`M${x-3},${y} L${x-3},${y-5} L${x+w+3},${y-5} L${x+w+3},${y} Z`;
+  const peak=(t,x,y,w)=>t==="pitched"?[x+w/2,y-w*.38+2]:t==="gable"?[x+w/2,y-w*.26]:t==="saw"?[x+w/3,y-16]:t==="parapet"?[x+w/2,y-4]:[x+w/2,y-5];
+  let g="",crane="",cats="";
+  const crIdx=S.map((s,i)=>[s,i]).filter(([s])=>s.status==="building").sort((a,b)=>(b[0].progress||0)-(a[0].progress||0))[0];
+  S.forEach((s,i)=>{
+    const x=pad+i*step+(step-bw)/2,cx=x+bw/2,delay=(i*.09).toFixed(2);
+    let body="",sub="";
+    if(s.status==="planned"||s.status==="paused"){
+      body=`<rect class="plot" x="${x}" y="${ground-46}" width="${bw}" height="46"/>
+        <line x1="${cx}" y1="${ground}" x2="${cx}" y2="${ground-26}" stroke="#000" stroke-width="1.6"/>
+        <rect class="sign" x="${cx-22}" y="${ground-40}" width="44" height="16"/><text class="signtx" x="${cx}" y="${ground-29.5}">SOON</text>`;
+      sub="planned";
+    }else{
+      const storeys=s.status==="done"?Math.min(6,Math.max(3,Math.round((s.words||3000)/1300))):3;
+      const fh=22,h=storeys*fh+8,y=ground-h,type=ROOFS[i%ROOFS.length];
+      const lit=s.status==="done"?1:(s.progress||0)/100;let wins="",k=0;const total=storeys*3;
+      for(let f=0;f<storeys;f++)for(let c=0;c<3;c++){if(f===0&&c===1)continue;
+        const wx=x+9+c*20,wy=ground-(f+1)*fh+5;const on=(k++/total)<lit-.001||lit===1;
+        wins+=`<rect class="w${on?" lit":""}" x="${wx}" y="${wy}" width="12" height="12" style="animation-delay:${(Math.random()*7).toFixed(1)}s"/>`;}
+      let scaf="";
+      if(s.status==="building"){for(let f=1;f<=storeys;f++)scaf+=`<line x1="${x-6}" y1="${ground-f*fh+2}" x2="${x+bw+6}" y2="${ground-f*fh+2}"/>`;
+        scaf+=`<line x1="${x-6}" y1="${ground}" x2="${x-6}" y2="${y-2}"/><line x1="${x+bw+6}" y1="${ground}" x2="${x+bw+6}" y2="${y-2}"/><line x1="${x-6}" y1="${ground}" x2="${x+bw+6}" y2="${ground-fh}"/>`;}
+      body=`<g class="rise" style="animation-delay:${delay}s"><path class="roof" d="${roof(type,x,y,bw)}"/>
+        <rect class="fac" x="${x}" y="${y}" width="${bw}" height="${h}"/>${wins}
+        <rect class="door" x="${cx-6}" y="${ground-17}" width="12" height="17"/></g><g class="scaf">${scaf}</g>`;
+      sub=s.status==="done"?(s.words?`${(s.words/1000).toFixed(1)}k words`:"published"):`${s.progress||0}% built`;
+      // cats on the roofs: a sleeper on Japan, a sitter on Ireland
+      const [px,py]=peak(type,x,y,bw);
+      if(s.name==="Japan")cats+=cat("sleep",px,py,{col:"grey",s:2});
+      if(s.name==="Ireland")cats+=cat("sit",px,py,{col:"black",s:2,flip:true});
+      if(s.name==="Oman")cats+=cat("peek",x+15,ground-fh*2+16,{col:"ginger",s:1.5});
+      if(crIdx&&crIdx[1]===i){const top=y-58,cxr=x+bw-6;
+        crane=`<g class="crane"><line x1="${cxr}" y1="${ground}" x2="${cxr}" y2="${top}"/><line x1="${cxr+5}" y1="${ground}" x2="${cxr+5}" y2="${top}"/>
+          ${Array.from({length:Math.floor((ground-top)/10)},(_,k)=>`<line x1="${cxr}" y1="${ground-k*10}" x2="${cxr+5}" y2="${ground-k*10-10}"/>`).join("")}
+          <g class="jib" style="transform-origin:${cxr+2.5}px ${top}px"><line x1="${cxr-26}" y1="${top}" x2="${cxr+84}" y2="${top}"/><line x1="${cxr+2.5}" y1="${top-14}" x2="${cxr+84}" y2="${top}"/><line x1="${cxr+2.5}" y1="${top-14}" x2="${cxr-26}" y2="${top}"/>
+          <rect x="${cxr-26}" y="${top}" width="11" height="7" fill="#f97316" stroke="#000"/>
+          <line x1="${cxr+64}" y1="${top}" x2="${cxr+64}" y2="${top+22}"/>${cat("crate",cxr+64,top+22,{col:"white",s:1.6})}
+          ${cat("sit",cxr+38,top,{col:"ginger",s:1.4})}</g></g>`;}
+    }
+    const label=`<text class="name" x="${cx}" y="${ground+20}">${esc(s.name)}</text><text class="sub" x="${cx}" y="${ground+34}">${esc(sub)}</text>`;
+    g+=s.href?`<a href="${esc(s.href)}"><title>${esc(s.name)}</title><g class="bld">${body}</g></a>${label}`:`<g class="bld">${body}</g>${label}`;
+  });
+  const walker=`<g>${sm(`<animateTransform attributeName="transform" type="translate" values="-40 0;${W+40} 0" dur="${Math.round(W/16)}s" repeatCount="indefinite"/>`)}${cat("walk",RM?30:0,ground-1.5,{col:"black",s:1.9})}</g>`;
+  const walker2=`<g>${sm(`<animateTransform attributeName="transform" type="translate" values="${W+40} 0;-40 0" dur="${Math.round(W/11)}s" begin="-${Math.round(W/30)}s" repeatCount="indefinite"/>`)}${cat("walk",RM?W-60:0,ground-1.5,{col:"white",s:1.7,flip:true})}</g>`;
+  $("street").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Street of markets: ${esc(S.map(s=>s.name+" "+s.status).join(", "))}">
+    ${g}${crane}${cats}<line class="ground" x1="0" y1="${ground}" x2="${W}" y2="${ground}"/>${walker}${walker2}</svg>`;
+})();
+
+/* ---------- achievements ---------- */
+const ach=T.achievements.slice().sort((a,b)=>b.d.localeCompare(a.d));
+const BIG=/published|launched|map$/i;
+$("ach").innerHTML=ach.map(a=>`<li class="${BIG.test(a.t)?"big":""}"><div class="d">${fmtD(a.d)}</div><div class="t">${esc(a.t)}</div><div class="x">${esc(a.n)}</div></li>`).join("");
+$("achmore").hidden=ach.length<=5;
+$("achmore").onclick=()=>{const c=$("ach").classList.toggle("collapsed");$("achmore").textContent=c?"Show all":"Show fewer";};
+
+/* ---------- under construction ---------- */
+$("build").innerHTML=T.construction.map(c=>`<div class="card"><h4>${esc(c.t)}<span>${c.progress}%</span></h4>
+  <div class="bar" role="progressbar" aria-valuenow="${c.progress}" aria-valuemin="0" aria-valuemax="100"><b style="width:${c.progress}%"></b></div><p>${esc(c.n)}</p></div>`).join("");
+
+/* ---------- priorities ---------- */
+$("prio").innerHTML=T.priorities.map(p=>`<li><div><div class="t">${esc(p.t)}</div>${p.n?`<div class="x">${esc(p.n)}</div>`:""}</div><span class="tag ${esc(p.tag)}">${esc(p.tag)}</span></li>`).join("");
+
+/* ---------- activity chart ---------- */
+let selM=null,showAll=false;
+const byM={};C.forEach(c=>{const m=c.d.slice(0,7);byM[m]=(byM[m]||0)+1;});
+const months=[];if(C.length){const first=C.map(c=>c.d).sort()[0].slice(0,7),last=T.updated.slice(0,7);
+  let [y,mo]=first.split("-").map(Number);for(;;){const k=`${y}-${String(mo).padStart(2,"0")}`;months.push(k);if(k>=last)break;mo++;if(mo>12){mo=1;y++;}}}
+(function chart(){
+  const w=900,h=230,L=34,R=8,Tp=22,B=44,max=Math.max(...months.map(m=>byM[m]||0),1);
+  const nice=Math.ceil(max/10)*10,bwid=(w-L-R)/months.length,gap=Math.max(2,bwid*.22);
+  const yS=v=>Tp+(h-Tp-B)*(1-v/nice);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Commits per month">`;
+  for(let v=0;v<=nice;v+=nice/2)s+=`<line class="grid" x1="${L}" x2="${w-R}" y1="${yS(v)}" y2="${yS(v)}"/><text x="${L-6}" y="${yS(v)+4}" text-anchor="end">${v}</text>`;
+  const peak=months.reduce((a,m)=>(byM[m]||0)>(byM[a]||0)?m:a,months[0]);
+  months.forEach((m,i)=>{const v=byM[m]||0,x=L+i*bwid+gap/2,bw=bwid-gap,y=yS(v),hh=yS(0)-y;
+    const r=Math.min(4,bw/2,hh);
+    const path=v?`M${x},${yS(0)} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${yS(0)} Z`:"";
+    s+=`<rect class="hit" data-m="${m}" x="${L+i*bwid}" y="${Tp}" width="${bwid}" height="${h-Tp-B}"/>`;
+    if(v)s+=`<path class="bar-m${m===selM?" sel":""}" data-m="${m}" d="${path}"/>`;
+    if(m===peak&&v)s+=`<text class="val" x="${x+bw/2}" y="${y-6}" text-anchor="middle">${v}</text>`;
+    const mo=new Date(m+"-01T00:00");
+    s+=`<text x="${x+bw/2}" y="${h-B+16}" text-anchor="middle">${mo.toLocaleDateString("en-GB",{month:"short"})}</text>`;
+    if(i===0||m.endsWith("-01"))s+=`<text class="yr" x="${x+bw/2}" y="${h-B+32}" text-anchor="middle">${m.slice(0,4)}</text>`;});
+  s+=`<line class="axis" x1="${L}" x2="${w-R}" y1="${yS(0)}" y2="${yS(0)}"/></svg>`;
+  const wrap=$("chart");wrap.querySelector("svg")?.remove();wrap.insertAdjacentHTML("beforeend",s);
+  const tip=$("tip");
+  wrap.querySelectorAll("[data-m]").forEach(el=>{
+    el.addEventListener("mousemove",ev=>{const m=el.dataset.m,v=byM[m]||0,r=wrap.getBoundingClientRect();
+      tip.innerHTML=`<b>${v}</b> commit${v===1?"":"s"}<br>${fmtM(m)}`;tip.style.opacity=1;
+      const tx=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-6);tip.style.left=tx+"px";tip.style.top=(ev.clientY-r.top-50)+"px";});
+    el.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    el.addEventListener("click",()=>{const m=el.dataset.m;selM=selM===m?null:m;chart();renderLog();});});
+})();
+
+/* ---------- commit log ---------- */
+function renderLog(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=C.filter(c=>(!selM||c.d.startsWith(selM))&&(!q||c.s.toLowerCase().includes(q)));
+  const shown=showAll||q||selM?rows:rows.slice(0,15);
+  $("log").innerHTML=shown.map(c=>`<tr><td class="d">${fmtD(c.d)}</td><td>${esc(c.s)} <code>${esc(c.h)}</code></td><td class="f">${c.f} file${c.f===1?"":"s"}</td></tr>`).join("")||`<tr><td colspan="3"><em>No commits match.</em></td></tr>`;
+  $("lcount").textContent=`${shown.length} of ${C.length} commits`;
+  $("mchip").hidden=!selM;if(selM)$("mchip").textContent=fmtM(selM)+" ✕";
+  $("logmore").hidden=showAll||!!q||!!selM||rows.length<=15;
+}
+$("q").addEventListener("input",renderLog);
+$("mchip").onclick=()=>{selM=null;document.querySelectorAll("#chart .bar-m.sel").forEach(e=>e.classList.remove("sel"));renderLog();};
+$("logmore").onclick=()=>{showAll=true;renderLog();};
+renderLog();
+})();
+</script>
+
+<script>
+/* ================= SIDE AQUARIUM (from the Hometrack tracker) ================= */
+(function(){
+  const N="#162937";
+  const FISH={
+    clown:{w:64,h:40,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M4 8 Q12 20 4 32 L16 24 L16 16 Z" fill="#FF6600" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/></g>
+      <path d="M26 10 Q32 0 42 8" fill="#FF6600" stroke="${N}" stroke-width="1.4"/>
+      <ellipse cx="36" cy="20" rx="22" ry="12" fill="#FF6600" stroke="${N}" stroke-width="1.5"/>
+      <path d="M44 9.5 Q40 20 44 30.5 L49 29 Q45 20 49 11 Z" fill="#fff" stroke="${N}" stroke-width="1.1"/>
+      <path d="M31 8 Q27 20 31 32 L36 32 Q32 20 36 8 Z" fill="#fff" stroke="${N}" stroke-width="1.1"/>
+      <path d="M17 13 Q15 20 17 27 L20 29 Q18 20 20 11 Z" fill="#fff" stroke="${N}" stroke-width="1.1"/>
+      <circle cx="51" cy="17" r="2.5" fill="${N}"/><circle cx="51.7" cy="16.3" r=".8" fill="#fff"/>`},
+    tang:{w:64,h:44,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M3 9 Q9 22 3 35 L15 26 L15 18 Z" fill="#FFD200" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/></g>
+      <path d="M14 22 Q20 4 40 5 Q58 7 60 22 Q58 37 40 39 Q20 40 14 22 Z" fill="#0099E3" stroke="${N}" stroke-width="1.5"/>
+      <path d="M20 20 Q28 9 44 11 Q52 13 52 18 Q44 15 36 19 Q30 23 44 27 Q34 31 26 27 Q30 24 20 20 Z" fill="${N}"/>
+      <path d="M30 37 Q38 44 46 37" fill="#0099E3" stroke="${N}" stroke-width="1.2"/>
+      <circle cx="52" cy="20" r="2.6" fill="${N}"/><circle cx="52.7" cy="19.3" r=".8" fill="#fff"/>`},
+    yellow:{w:56,h:50,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M3 15 Q8 25 3 35 L13 29 L13 21 Z" fill="#FFD200" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/></g>
+      <path d="M12 25 Q16 4 34 3 Q46 6 52 22 L55 25 L52 28 Q46 44 34 47 Q16 46 12 25 Z" fill="#FFD200" stroke="${N}" stroke-width="1.5"/>
+      <path d="M16 25 Q22 12 30 9 M16 25 Q22 38 30 41" fill="none" stroke="#E4B000" stroke-width="1.5"/>
+      <path d="M14 23 L17 25 L14 27" fill="#fff" stroke="${N}" stroke-width=".9"/>
+      <circle cx="43" cy="19" r="2.6" fill="${N}"/><circle cx="43.7" cy="18.3" r=".8" fill="#fff"/>`},
+    angel:{w:60,h:64,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M4 22 Q10 32 4 42 L16 36 L16 28 Z" fill="#E9ABE0" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/></g>
+      <path d="M16 32 Q22 6 34 2 Q34 14 40 16 Q52 18 56 32 Q52 46 40 48 Q34 50 34 62 Q22 58 16 32 Z" fill="#C72DB2" stroke="${N}" stroke-width="1.5"/>
+      <path d="M28 10 Q25 32 28 54 M38 15 Q35 32 38 49" fill="none" stroke="#771B6B" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="48" cy="28" r="2.5" fill="${N}"/><circle cx="48.7" cy="27.3" r=".8" fill="#fff"/>`},
+    neon:{w:44,h:20,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M2 3 Q7 10 2 17 L10 12 L10 8 Z" fill="#99D6F4" stroke="${N}" stroke-width="1.2" stroke-linejoin="round"/></g>
+      <path d="M9 10 Q16 2 30 3 Q40 5 42 10 Q40 15 30 17 Q16 18 9 10 Z" fill="#fff" stroke="${N}" stroke-width="1.3"/>
+      <path d="M12 9 Q24 5 38 8" fill="none" stroke="#0099E3" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M13 12.5 Q22 15.5 30 13.5" fill="none" stroke="#FF6600" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="36" cy="9" r="1.7" fill="${N}"/>`},
+    idol:{w:60,h:60,svg:`
+      <g class="tail" style="transform-origin:100% 50%"><path d="M4 28 Q9 36 4 44 L14 39 L14 33 Z" fill="${N}" stroke="${N}" stroke-width="1"/></g>
+      <path d="M30 14 Q22 -2 6 2 Q22 4 26 16" fill="#fff" stroke="${N}" stroke-width="1.2"/>
+      <path d="M14 36 Q18 14 34 13 Q48 15 56 34 Q48 54 34 57 Q18 56 14 36 Z" fill="#fff" stroke="${N}" stroke-width="1.5"/>
+      <path d="M24 15 Q19 36 24 56 L33 57 Q27 36 33 13 Z" fill="${N}"/>
+      <path d="M40 15 Q36 35 41 56 L46 52 Q42 35 46 20 Z" fill="#FFD200"/>
+      <path d="M50 30 L57 34 L50 38" fill="#FF6600"/>
+      <circle cx="47" cy="29" r="2.4" fill="${N}"/><circle cx="47.6" cy="28.4" r=".7" fill="#fff"/>`},
+    turtle:{w:84,h:52,svg:`
+      <g class="flip back"><path d="M24 34 Q12 40 6 48 Q18 48 28 40 Z" fill="#66D666" stroke="${N}" stroke-width="1.3" stroke-linejoin="round"/></g>
+      <g class="flip"><path d="M50 32 Q58 44 54 52 Q46 46 44 36 Z" fill="#66D666" stroke="${N}" stroke-width="1.3" stroke-linejoin="round"/></g>
+      <path d="M14 26 L4 24 L12 30 Z" fill="#66D666" stroke="${N}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M64 22 Q70 14 78 17 Q84 21 80 27 Q74 31 64 28 Z" fill="#66D666" stroke="${N}" stroke-width="1.4"/>
+      <circle cx="75" cy="20.5" r="2.2" fill="${N}"/><circle cx="75.6" cy="19.9" r=".7" fill="#fff"/>
+      <path d="M77 25.5 Q79 26.5 81 25" fill="none" stroke="${N}" stroke-width="1" stroke-linecap="round"/>
+      <path d="M12 30 Q14 8 40 6 Q62 6 68 28 Q50 34 40 34 Q24 34 12 30 Z" fill="#009500" stroke="${N}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12 30 Q40 38 68 28" fill="none" stroke="#FFED99" stroke-width="3" stroke-linecap="round"/>
+      <path d="M33 11 L46 11 L51 20 L46 29 L33 29 L28 20 Z" fill="#66D666" stroke="${N}" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M33 11 L28 8 M46 11 L52 9 M51 20 L62 20 M28 20 L17 21 M33 29 L30 32 M46 29 L50 32" fill="none" stroke="${N}" stroke-width="1.1" stroke-linecap="round"/>`},
+  };
+  const RESIDENTS=[["turtle",.66],["clown",.62],["tang",.6],["yellow",.58],["angel",.5],["idol",.52],["neon",.5],["neon",.46],["neon",.48]];
+  // the little house on the reef wears IHM orange
+  const REEF_BACK=`<svg class="reef" viewBox="0 0 300 150" aria-hidden="true">
+    <g class="sway" ><path d="M22 150 Q14 120 24 96 Q32 76 22 50" fill="none" stroke="#009500" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="sway b"><path d="M34 150 Q42 124 32 104 Q26 88 36 70" fill="none" stroke="#66D666" stroke-width="4.5" stroke-linecap="round"/></g>
+    <g class="sway c"><path d="M276 150 Q268 126 278 104 Q286 86 276 62" fill="none" stroke="#66D666" stroke-width="4.5" stroke-linecap="round"/></g>
+    <g class="sway b" style="transform-origin:50% 100%"><path d="M150 140 L150 78 M150 120 L134 92 L130 72 M150 104 L168 82 L172 64 M134 92 L120 84 M168 82 L182 80 M150 88 L144 66" fill="none" stroke="#DD81D1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M86 140 L86 104 Q86 94 78 88 L72 74 M86 112 Q96 104 98 92 L104 78 M86 104 Q80 98 70 100 M98 92 Q106 90 112 96" fill="none" stroke="#FFA366" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="72" cy="74" r="3.5" fill="#FFA366"/><circle cx="104" cy="78" r="3.5" fill="#FFA366"/><circle cx="70" cy="100" r="3.5" fill="#FFA366"/><circle cx="112" cy="96" r="3.5" fill="#FFA366"/>
+    <g class="sway"><path d="M232 150 Q240 128 230 108 Q224 92 234 76" fill="none" stroke="#009500" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M0 150 L0 132 Q40 120 80 128 Q120 136 160 126 Q200 118 240 128 Q270 134 300 126 L300 150 Z" fill="#FFED99"/>
+  </svg>`;
+  const REEF_FRONT=`<svg class="reef front" viewBox="0 0 300 150" aria-hidden="true">
+    <ellipse cx="260" cy="138" rx="30" ry="13" fill="#AEC6D8"/><ellipse cx="244" cy="142" rx="16" ry="8" fill="#8BAABD"/>
+    <g transform="translate(112 112)"><path d="M0 26 L0 10 L12 0 L24 10 L24 26 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-3 11 L12 -2 L27 11" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+      <rect x="4" y="13" width="5" height="5" fill="#facc15" stroke="#000" stroke-width=".8"/><rect x="15" y="13" width="5" height="5" fill="#facc15" stroke="#000" stroke-width=".8"/><rect x="9.5" y="19" width="5" height="7" fill="#f97316" stroke="#000" stroke-width=".8"/></g>
+    <path d="M180 146 Q180 118 202 116 Q224 118 224 146 Z" fill="#FFC299" stroke="#CC5200" stroke-width="1.4"/>
+    <path d="M186 140 Q190 128 198 132 Q204 124 212 130 Q218 128 220 140 M192 136 Q200 130 208 136" fill="none" stroke="#CC5200" stroke-width="1.3" stroke-linecap="round"/>
+    <g transform="translate(52 128)">
+      <g class="polyp"><path d="M-14 4 Q-20 -12 -16 -22 M-8 4 Q-10 -14 -6 -26 M0 4 L0 -28 M8 4 Q10 -14 6 -26 M14 4 Q20 -12 16 -22" fill="none" stroke="#E9ABE0" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="-16" cy="-22" r="2.6" fill="#C72DB2"/><circle cx="-6" cy="-26" r="2.6" fill="#C72DB2"/><circle cx="0" cy="-28" r="2.6" fill="#C72DB2"/><circle cx="6" cy="-26" r="2.6" fill="#C72DB2"/><circle cx="16" cy="-22" r="2.6" fill="#C72DB2"/></g>
+      <ellipse cx="0" cy="6" rx="16" ry="6" fill="#C72DB2"/></g>
+    <path d="M90 144 L93 137 L100 136 L94 132 L96 125 L90 129 L84 125 L86 132 L80 136 L87 137 Z" fill="#FF6600" stroke="#CC5200" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M0 150 L0 140 Q50 134 100 142 Q160 148 230 140 Q265 136 300 142 L300 150 Z" fill="#FFE466"/>
+  </svg>`;
+  const CRAB=`<svg width="46" height="30" viewBox="0 0 46 30">
+    <g class="leg"><path d="M13 19 L5 25 L3 29" fill="none" stroke="#CC5200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="leg o"><path d="M15 21 L9 27 L8 30" fill="none" stroke="#CC5200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="leg o"><path d="M33 19 L41 25 L43 29" fill="none" stroke="#CC5200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="leg"><path d="M31 21 L37 27 L38 30" fill="none" stroke="#CC5200" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="claw"><path d="M14 15 L8 10" stroke="#CC5200" stroke-width="2.2" stroke-linecap="round"/><path d="M8 10 Q2 8 3 2 Q7 4 7 6 Q9 2 12 4 Q12 9 8 10 Z" fill="#FF6600" stroke="${N}" stroke-width="1.1" stroke-linejoin="round"/></g>
+    <g class="claw r"><path d="M32 15 L38 10" stroke="#CC5200" stroke-width="2.2" stroke-linecap="round"/><path d="M38 10 Q44 8 43 2 Q39 4 39 6 Q37 2 34 4 Q34 9 38 10 Z" fill="#FF6600" stroke="${N}" stroke-width="1.1" stroke-linejoin="round"/></g>
+    <path d="M19 12 L18 7 M27 12 L28 7" stroke="${N}" stroke-width="1.2"/>
+    <circle cx="18" cy="6" r="2.3" fill="#fff" stroke="${N}" stroke-width="1"/><circle cx="18.4" cy="6" r="1" fill="${N}"/>
+    <circle cx="28" cy="6" r="2.3" fill="#fff" stroke="${N}" stroke-width="1"/><circle cx="28.4" cy="6" r="1" fill="${N}"/>
+    <ellipse cx="23" cy="17" rx="11" ry="7" fill="#FF6600" stroke="${N}" stroke-width="1.4"/>
+    <path d="M18 18 Q23 21 28 18" fill="none" stroke="${N}" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="17" cy="14.5" r="1" fill="#FFA366"/><circle cx="29" cy="14.5" r="1" fill="#FFA366"/></svg>`;
+  const STAR=`<svg width="34" height="34" viewBox="-17 -17 34 34">
+    <path d="M0 -15 L4 -5 L14.3 -4.6 L6.3 2 L8.8 12.1 L0 6.4 L-8.8 12.1 L-6.3 2 L-14.3 -4.6 L-4 -5 Z" fill="#C72DB2" stroke="${N}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g fill="#E9ABE0"><circle cx="0" cy="-8" r="1.1"/><circle cx="7.5" cy="-3" r="1.1"/><circle cx="4.8" cy="6.5" r="1.1"/><circle cx="-4.8" cy="6.5" r="1.1"/><circle cx="-7.5" cy="-3" r="1.1"/><circle cx="0" cy="0" r="1.6"/></g></svg>`;
+  const SURFER=`<svg width="44" height="40" viewBox="0 0 44 40">
+    <path d="M2 34 Q22 30 42 32 Q40 37 22 37 Q6 37 2 34 Z" fill="#f97316" stroke="${N}" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M8 34 Q22 32 36 33" fill="none" stroke="#fff" stroke-width="1.2"/>
+    <path d="M16 33 L19 25 L17 20 M28 33 L25 26 L23 20" fill="none" stroke="${N}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 20 Q20 14 22 9 L24 20 Z" fill="#0099E3" stroke="${N}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M21 12 L12 9 M22 12 L33 13" fill="none" stroke="#F2C29B" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="23" cy="6" r="3.6" fill="#F2C29B" stroke="${N}" stroke-width="1.1"/>
+    <path d="M19.6 5 Q21 1 26 3 Q24 4 22.5 4.2 Z" fill="${N}"/></svg>`;
+  const WAVE=c=>`<svg class="waves${c?" "+c:""}" viewBox="0 0 600 22" preserveAspectRatio="none"><path d="${Array.from({length:20},(_,i)=>`${i?"":"M0 10 "}Q${i*30+7.5} 3 ${i*30+15} 10 T${i*30+30} 10`).join(" ")} L600 22 L0 22 Z" fill="${c?"#99D6F4":"#CCEBF9"}" stroke="${c?"none":"#0099E3"}" stroke-width="1.4"/></svg>`;
+
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const KEYF="ihmWorkTracker.fish";
+  let open=true;try{const v=localStorage.getItem(KEYF);open=v?v!=="off":window.innerWidth>1180;}catch(e){}
+
+  function start(){
+    const aq=document.createElement("aside");aq.id="aq";
+    aq.innerHTML=`<div class="lid"><span>Reef tank</span><span class="sp"></span><button type="button" id="aqbtn"></button></div>
+      <div class="glass">${REEF_BACK}<div class="fishes"></div>${REEF_FRONT}<div class="surf">${WAVE("b")}${WAVE("")}<div class="surfer">${SURFER}</div></div><div class="critter crab">${CRAB}</div><div class="critter star">${STAR}</div></div>`;
+    document.body.appendChild(aq);
+    const glass=aq.querySelector(".glass"),host=aq.querySelector(".fishes"),btn=aq.querySelector("#aqbtn");
+    const W=()=>glass.clientWidth,H=()=>glass.clientHeight;
+    const fish=RESIDENTS.map(([t,s])=>{const d=FISH[t],el=document.createElement("div");el.className="fish";
+      const f={el,t,w:d.w*s,h:d.h*s,dir:Math.random()<.5?1:-1,v:rnd(10,20)*(t==="neon"?1.4:t==="turtle"?.55:1),boost:0};
+      el.innerHTML=`<svg width="${f.w}" height="${f.h}" viewBox="0 0 ${d.w} ${d.h}">${d.svg}</svg>`;
+      f.x=rnd(4,300-f.w-4);f.y=rnd(64,200);f.ty=f.y;f.mx=d.w*.88*s;f.my=d.h*.45*s;
+      el.addEventListener("click",()=>{f.boost=1.6;f.dir*=-1;for(let i=0;i<3;i++)setTimeout(()=>bubble(f.dir>0?f.x+f.mx:f.x+f.w-f.mx,f.y+f.my),i*140);});
+      host.appendChild(el);return f;});
+    function bubble(x,y){const b=document.createElement("span");b.className="bubble";const r=rnd(3,7);
+      b.style.width=b.style.height=r+"px";b.style.left=x+"px";b.style.top=y+"px";glass.appendChild(b);setTimeout(()=>b.remove(),4100);}
+    const paint=()=>{aq.classList.toggle("min",!open);document.body.classList.toggle("aqopen",open);btn.textContent=open?"Hide":"Show fish";};
+    btn.addEventListener("click",()=>{open=!open;try{localStorage.setItem(KEYF,open?"on":"off");}catch(e){}paint();});
+    paint();
+    const crabEl=aq.querySelector(".crab"),starEl=aq.querySelector(".star"),surfEl=aq.querySelector(".surfer");
+    const crab={x:60,dir:1,v:16,pause:1,boost:0};
+    crabEl.addEventListener("click",()=>{crab.pause=0;crab.boost=1.2;crab.dir*=-1;});
+    starEl.style.left="6px";starEl.style.top="150px";
+    starEl.addEventListener("click",()=>{starEl.classList.remove("wiggle");void starEl.offsetWidth;starEl.classList.add("wiggle");});
+    const surf={x:40,dir:1,v:22};
+    surfEl.addEventListener("click",()=>{surf.dir*=-1;});
+    let last=performance.now(),nextBub=0;
+    function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(open&&!document.hidden){const w=W(),h=H(),floor=h-62;
+        for(const f of fish){
+          const sp=f.v*(1+f.boost*2);f.boost=Math.max(0,f.boost-dt);
+          f.x+=f.dir*sp*dt;
+          if(f.x<4){f.x=4;f.dir=1;}else if(f.x>w-f.w-4){f.x=w-f.w-4;f.dir=-1;}
+          else if(Math.random()<dt*.06)f.dir*=-1;
+          if(Math.abs(f.ty-f.y)<2||Math.random()<dt*.15)f.ty=rnd(62,floor-f.h);
+          f.y+=(f.ty-f.y)*Math.min(1,dt*.5);
+          const bob=Math.sin(now/600+f.x/40)*1.5;
+          f.el.style.transform=`translate(${f.x.toFixed(1)}px,${(f.y+bob).toFixed(1)}px) scaleX(${f.dir})`;
+          if(Math.random()<dt*.05)bubble(f.dir>0?f.x+f.mx:f.x+f.w-f.mx,f.y+f.my);}
+        if(now>nextBub){bubble(rnd(w-34,w-18),h-30);nextBub=now+rnd(500,1400);}
+        if(crab.pause>0){crab.pause-=dt;crabEl.classList.add("still");}
+        else{crabEl.classList.remove("still");const cs=crab.v*(1+crab.boost*2);crab.boost=Math.max(0,crab.boost-dt);crab.x+=crab.dir*cs*dt;
+          if(crab.x<4){crab.x=4;crab.dir=1;}else if(crab.x>w-50){crab.x=w-50;crab.dir=-1;}
+          if(Math.random()<dt*.35){crab.pause=rnd(1,3.5);if(Math.random()<.5)crab.dir*=-1;}}
+        crabEl.style.transform=`translate(${crab.x.toFixed(1)}px,${h-36}px)`;
+        surf.x+=surf.dir*surf.v*dt;if(surf.x<2){surf.x=2;surf.dir=1;}else if(surf.x>w-46){surf.x=w-46;surf.dir=-1;}
+        const sy=Math.sin(now/420)*2.2,tilt=Math.sin(now/600)*6;
+        surfEl.style.transform=`translate(${surf.x.toFixed(1)}px,${(9+sy).toFixed(1)}px) scaleX(${surf.dir}) rotate(${tilt.toFixed(1)}deg)`;}
+      requestAnimationFrame(loop);}
+    requestAnimationFrame(loop);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+</body>
+</html>
