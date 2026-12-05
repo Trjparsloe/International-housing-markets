@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S9R4L6FNGH"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-S9R4L6FNGH');
+    </script>
+<title>Build to Rent in Europe | International Housing Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/btr_schemes.js"></script>
+<style>
+  /* International Housing Markets theme: Petrona, black and white, orange accent, Bauhaus hard edges. */
+  :root {
+    --font:"Petrona", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, serif;
+    --orange:#f97316; --yellow:#facc15; --ink:#000; --text:#212121; --muted:#666; --line:#eee; --soft:#f5f5f5; --grey:#d1d5db;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:var(--font); color:var(--text); background:#fff; }
+  .app { display:grid; grid-template-columns:440px 1fr; grid-template-rows:60px 1fr; height:100vh; }
+  header { grid-column:1 / -1; display:flex; align-items:center; gap:28px; padding:0 28px; background:rgba(255,255,255,.95); border-bottom:1px solid var(--line); position:relative; z-index:1000; }
+  header .logo { font-weight:800; text-transform:uppercase; letter-spacing:3px; font-size:.9rem; color:var(--ink); text-decoration:none; }
+  header h1 { margin:0; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--orange); }
+  header .meta { margin-left:auto; font-size:.75rem; color:var(--muted); font-style:italic; }
+  aside { overflow-y:auto; padding:24px 24px 48px; background:#fff; border-right:1px solid var(--line); }
+  #map { height:100%; background:#f3f3f3; }
+
+  .lead { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:4px; line-height:1.4; color:var(--ink); border-left:3px solid var(--orange); padding-left:16px; margin:0 0 20px; }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:22px; }
+  .kpi { border:2px solid var(--ink); padding:10px 12px; background:#fff; }
+  .kpi .v { font-size:1.7rem; font-weight:900; line-height:1.1; color:var(--ink); }
+  .kpi .l { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+  .kpi.hot { background:var(--orange); box-shadow:5px 5px 0 var(--ink); }
+  .kpi.hot .v, .kpi.hot .l { color:#fff; }
+
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .filters input[type=search], .filters select { width:100%; font:inherit; font-size:.85rem; padding:8px 10px; border:2px solid var(--ink); border-radius:0; background:#fff; color:var(--ink); }
+  .filters input:focus, .filters select:focus { outline:none; border-color:var(--orange); }
+  .filters .full { grid-column:1 / -1; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.85rem; margin-bottom:14px; flex-wrap:wrap; }
+  .toggle { display:inline-flex; border:2px solid var(--ink); }
+  .toggle button { font:inherit; font-size:.8rem; font-weight:600; border:0; background:#fff; padding:4px 10px; cursor:pointer; color:var(--ink); }
+  .toggle button.on { background:var(--ink); color:#fff; }
+  label.chk { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  label.chk input { accent-color:var(--orange); }
+  .pill { font:inherit; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; background:#fff; color:var(--ink); padding:6px 12px; cursor:pointer; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  .pill:hover { background:var(--orange); color:#fff; }
+  .pill:active { transform:translate(3px,3px); box-shadow:none; }
+
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .item { background:#fff; cursor:pointer; display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; border:2px solid var(--line); padding:6px 10px 6px 6px; transition:transform .15s ease, border-color .15s ease; }
+  .item:hover { border-color:var(--ink); transform:translateY(-2px); }
+  .item.sel { border-color:var(--ink); box-shadow:5px 5px 0 var(--orange); }
+  .item.excl { opacity:.55; }
+  .thumb { width:72px; height:56px; background:var(--soft) center/cover no-repeat; position:relative; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.4rem; color:#bbb; }
+  .thumb .sw { position:absolute; left:-2px; bottom:-2px; width:14px; height:14px; border:2px solid #fff; z-index:1; }
+  .thumb .sw.unv { border-style:dashed; border-color:var(--ink); }
+  .thumb img.aerial { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .item .n { font-size:.95rem; font-weight:700; line-height:1.2; color:var(--ink); }
+  .item .s { font-size:.75rem; color:var(--muted); }
+  .item .p { font-size:.95rem; font-weight:800; text-align:right; white-space:nowrap; color:var(--ink); }
+  .item .p small { display:block; font-size:.7rem; font-weight:400; color:var(--muted); }
+  .count { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:6px 0 10px; }
+
+  .detail { position:relative; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); margin:0 6px 26px 0; display:none; background:#fff; }
+  .detail.show { display:block; }
+  .detail .hero { width:100%; height:200px; background:var(--soft); border-bottom:3px solid var(--ink); }
+  .detail .credit { font-size:.68rem; color:var(--muted); padding:4px 16px 0; font-style:italic; }
+  .detail .body { padding:12px 16px 16px; }
+  .detail h2 { font-size:1.4rem; font-weight:900; margin:0 0 2px; color:var(--ink); line-height:1.15; padding-right:36px; }
+  .detail .sub { font-size:.8rem; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
+  .detail dl { display:grid; grid-template-columns:110px 1fr; gap:4px 10px; font-size:.85rem; margin:0 0 12px; }
+  .detail dt { color:var(--muted); }
+  .detail dd { margin:0; overflow-wrap:anywhere; }
+  .detail h3 { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; margin:14px 0 6px; color:var(--ink); border-left:3px solid var(--orange); padding-left:10px; }
+  .ev { font-size:.8rem; border-top:1px solid var(--line); padding:7px 0; line-height:1.45; }
+  .ev b { font-weight:700; }
+  .tag { display:inline-block; font-size:.68rem; padding:0 6px; border:1px solid var(--grey); margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
+  .tag.unv { border-color:var(--orange); color:#c2410c; background:#fff7ed; }
+  .tag.ex { border-color:#000; background:#000; color:#fff; }
+  .close { position:absolute; right:10px; top:10px; width:30px; height:30px; border:2px solid var(--ink); background:#fff; font-size:18px; cursor:pointer; line-height:1; z-index:500; }
+  .close:hover { background:var(--yellow); }
+  a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
+  a:hover { color:var(--orange); }
+  .about { font-size:.8rem; color:var(--muted); line-height:1.5; margin:26px 0 0; border-top:1px solid var(--line); padding-top:12px; }
+
+  .legend { background:#fff; padding:10px 12px; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); font-family:var(--font); font-size:.8rem; color:var(--ink); line-height:1.7; }
+  .legend .t { font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .legend i.sq { border-radius:0; }
+  .leaflet-tooltip { font-family:var(--font); font-size:.85rem; border-radius:0; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); padding:6px 10px; }
+  .leaflet-bar, .leaflet-control-layers { border:2px solid var(--ink) !important; border-radius:0 !important; font-family:var(--font); }
+  .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
+    header .meta { display:none; }
+    #map { grid-row:2; height:55vh; }
+    aside { grid-row:3; overflow:visible; border-right:0; }
+  }
+  @media (max-width: 600px) {
+    header { gap:10px; padding:0 14px; }
+    header .logo { font-size:.68rem; letter-spacing:1.5px; line-height:1.15; flex:1 1 0; min-width:0; }
+    header h1 { font-size:.62rem; line-height:1.2; flex:1 1 0; min-width:0; text-align:right; }
+    aside { padding:16px 14px 40px; }
+    .lead { font-size:.78rem; letter-spacing:2px; }
+    .kpi .v { font-size:1.25rem; }
+    .legend { font-size:.68rem; line-height:1.45; padding:6px 8px; box-shadow:3px 3px 0 var(--ink); }
+    .detail dl { grid-template-columns:90px 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="logo">International Housing Markets</span>
+    <h1>Build to Rent in Europe</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <aside>
+    <p class="lead">Europe's build to rent and co-living schemes, building by building</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes shown</div></div>
+      <div class="kpi"><div class="v" id="k-u">–</div><div class="l" id="k-u-l">Rental homes</div></div>
+      <div class="kpi"><div class="v" id="k-c">–</div><div class="l" id="k-c-l">Countries</div></div>
+      <div class="kpi hot"><div class="v" id="k-r">–</div><div class="l" id="k-r-l">Median asking rent</div></div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+
+    <div class="filters">
+      <input class="full" type="search" id="q" placeholder="Search scheme, city, operator, investor, developer">
+      <select id="f-country"><option value="">All countries</option></select>
+      <select id="f-type"><option value="">All types</option><option value="multifamily">Multifamily</option><option value="co_living">Co-living</option><option value="mixed">Mixed-use / part BTR</option></select>
+      <select id="f-status"><option value="">All statuses</option><option value="operational">Operational</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
+      <select id="f-sort"><option value="units">Sort: most homes</option><option value="rent">Sort: asking rent</option><option value="year">Sort: newest</option><option value="name">Sort: name</option></select>
+      <select class="full" id="city-jump" aria-label="Jump to city"></select>
+    </div>
+    <div class="row">
+      <div class="toggle" id="colour"><button data-c="status" class="on">Status</button><button data-c="type">Type</button><button data-c="rent">Rent</button></div>
+      <label class="chk" title="Schemes that are wholly intermediate, cost or affordable rent"><input type="checkbox" id="f-excl"> Show excluded</label>
+      <button class="pill" id="dl">Download CSV</button>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+    <p class="about">
+      <b>What's included:</b> purpose-built or wholly institutional rental schemes completed since 2010, under construction or in the pipeline, plus co-living for working adults. It doesn't include student housing, senior living, serviced apartments, legacy rental portfolios or social housing.<br><br>
+      Schemes that are wholly intermediate, cost or affordable rent (e.g. Irish Cost Rental, French LLI, Spanish protected rent) are recorded but hidden by default. Asking rents are market rents only, converted to euros per month.<br><br>
+      Compiled from operator and investor reports, trade press, planning records and listings. A dashed marker means no source link yet. Zoom in to see building outlines, which come from &copy; OpenStreetMap contributors (ODbL). Location precision is shown in each scheme's detail. Currency conversion: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>.
+    </p>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<script>
+const ALL = window.BTR_SCHEMES || [];
+const META = window.BTR_META || {};
+const FP = window.BTR_FOOTPRINTS || { features: [] };
+const STATUS_C = { operational: '#ea580c', under_construction: '#facc15', pipeline: '#9ca3af', withdrawn: '#000' };
+const TYPE_C = { multifamily: '#ea580c', co_living: '#2563eb', mixed: '#7c2d12' };
+const RENT_BINS = [
+  { max: 1250, color: '#fed7aa', label: 'Under €1,250' },
+  { max: 1750, color: '#fb923c', label: '€1,250 – 1,750' },
+  { max: 2500, color: '#ea580c', label: '€1,750 – 2,500' },
+  { max: Infinity, color: '#7c2d12', label: '€2,500 and over' },
+];
+const NONE = '#d1d5db';
+let colourBy = 'status', selected = null, cityPts = {};
+
+const nice = s => (s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur = v => v == null ? '–' : '€' + Math.round(v).toLocaleString('en-GB');
+const fmtN = v => v == null ? '–' : v >= 1e4 ? (v/1e3).toFixed(v >= 1e5 ? 0 : 1) + 'k' : v.toLocaleString('en-GB');
+const host = u => (u || '').replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+function colorFor(d) {
+  if (!d.include) return '#ffffff';
+  if (colourBy === 'type') return TYPE_C[d.btr_type] || NONE;
+  if (colourBy === 'rent') return d.rent_mid_eur == null ? NONE : RENT_BINS.find(b => d.rent_mid_eur < b.max).color;
+  return STATUS_C[d.status] || NONE;
+}
+const radiusFor = d => d.units ? Math.min(16, 4 + Math.sqrt(d.units) / 2.2) : 5;
+const typeLabel = { multifamily: 'Multifamily', co_living: 'Co-living', mixed: 'Mixed-use / part BTR' };
+const regimeLabel = { market: 'Market rent', mixed_regulated: 'Mix of market and regulated / mid-rent', regulated: 'Regulated new-build rent (market-level entry)', intermediate: 'Intermediate / cost / affordable rent (excluded)' };
+const precLabel = { building: 'Building (address match)', street: 'Street (approximate)', area: 'Neighbourhood (approximate)', postcode: 'Postcode area (approximate)', city: 'City centre only (approximate)' };
+
+document.getElementById('meta').textContent =
+  `${META.scheme_count} schemes | ${(META.units || 0).toLocaleString('en-GB')} homes | ${META.footprints} building outlines | built ${META.built}`;
+[...new Set(ALL.map(d => d.country))].sort().forEach(c => document.getElementById('f-country').add(new Option(c, c)));
+
+// Map: canvas dots, SVG building outlines from street zoom
+const dotRenderer = L.canvas({ padding: 0.5 });
+const map = L.map('map', { zoomControl: true, renderer: dotRenderer, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90 }).setView([50, 7], 4.5);
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const grey = L.layerGroup([
+  L.tileLayer(ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }),
+  L.tileLayer(ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19 })
+]).addTo(map);
+const sat = L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' });
+L.control.layers({ 'Light grey': grey, 'Satellite': sat }, null, { position: 'topright' }).addTo(map);
+map.attributionControl.addAttribution('Building outlines &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+
+const FP_ZOOM = 15;
+const svg = L.svg({ padding: 0.5 });
+const fpById = {};
+FP.features.forEach(f => fpById[f.properties.id] = f);
+const fpLayer = L.geoJSON(null, { renderer: svg, style: () => ({}) });
+const layer = L.layerGroup().addTo(map);
+const markers = {};
+
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = () => { const el = L.DomUtil.create('div', 'legend'); el.id = 'legend'; return el; };
+legend.addTo(map);
+function drawLegend() {
+  let rows;
+  if (colourBy === 'type') rows = Object.entries(TYPE_C).map(([k, c]) => [c, typeLabel[k]]);
+  else if (colourBy === 'rent') rows = [...RENT_BINS.map(b => [b.color, b.label]), [NONE, 'No rent yet']];
+  else rows = [['#ea580c', 'Operational'], ['#facc15', 'Under construction'], ['#9ca3af', 'Pipeline']];
+  document.getElementById('legend').innerHTML =
+    `<div class="t">${colourBy === 'rent' ? 'Asking rent, € / month' : colourBy === 'type' ? 'Scheme type' : 'Status'}</div>` +
+    rows.map(([c, l]) => `<div><i style="background:${c}"></i>${l}</div>`).join('') +
+    `<div><i style="background:#fff;outline:1.5px dashed #000;outline-offset:-1px"></i>No source link</div>` +
+    `<div style="color:#666;font-style:italic">Size shows homes. Zoom in for building outlines</div>`;
+}
+
+function filtered() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const c = document.getElementById('f-country').value, t = document.getElementById('f-type').value;
+  const st = document.getElementById('f-status').value, ex = document.getElementById('f-excl').checked;
+  const sort = document.getElementById('f-sort').value;
+  const rows = ALL.filter(d => (ex || d.include) && (!c || d.country === c) && (!t || d.btr_type === t) && (!st || d.status === st) &&
+    (!q || [d.name, d.city, d.operator, d.owner, d.developer, d.address, ...(d.aka || [])].join(' ').toLowerCase().includes(q)));
+  const key = { units: d => d.units ?? -1, rent: d => d.rent_mid_eur ?? -1, year: d => parseInt(d.year) || -1 }[sort];
+  return key ? rows.sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name)) : rows.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function aerialThumb(d) {
+  const dy = d.geo_precision === 'building' ? 0.0011 : 0.004, dx = dy * 4 / 3 / Math.cos(d.lat * Math.PI / 180);
+  return ESRI + 'World_Imagery/MapServer/export?bboxSR=4326&imageSR=3857' +
+    `&bbox=${(d.lon - dx).toFixed(5)},${(d.lat - dy).toFixed(5)},${(d.lon + dx).toFixed(5)},${(d.lat + dy).toFixed(5)}&size=144,108&format=jpg&f=image`;
+}
+
+function tip(d) {
+  return `<b>${esc(d.name)}</b><br>${esc(d.city)} | ${d.units ? d.units.toLocaleString('en-GB') + ' homes' : 'homes n/k'}${d.rent_mid_eur ? ' | ' + eur(d.rent_mid_eur) + ' / month' : ''}<br><span style="color:#666">${esc(d.operator || d.owner || '')}</span>`;
+}
+
+let shownIds = new Set();
+function drawFootprints() {
+  fpLayer.clearLayers();
+  if (map.getZoom() < FP_ZOOM) { if (map.hasLayer(fpLayer)) map.removeLayer(fpLayer); return; }
+  const b = map.getBounds().pad(0.3);
+  ALL.forEach(d => {
+    const f = fpById[d.id];
+    if (!f || !shownIds.has(d.id) || !b.contains([d.lat, d.lon])) return;
+    const sel = d.id === selected;
+    L.geoJSON(f, { renderer: svg, style: { color: '#000', weight: sel ? 3 : 1.5, fillColor: colorFor(d), fillOpacity: d.include ? .75 : .3, dashArray: d.sourced ? null : '4 3' } })
+      .on('click', () => select(d.id)).bindTooltip(tip(d), { sticky: true }).addTo(fpLayer);
+  });
+  if (!map.hasLayer(fpLayer)) fpLayer.addTo(map);
+}
+map.on('zoomend moveend', () => { drawFootprints(); styleMarkers(); });
+
+function styleMarkers() {
+  const z = map.getZoom();
+  ALL.forEach(d => {
+    const m = markers[d.id];
+    if (!m || !shownIds.has(d.id)) return;
+    const sel = d.id === selected, hasFp = z >= FP_ZOOM && fpById[d.id];
+    m.setRadius(hasFp ? 3 : radiusFor(d)).setStyle({
+      fillColor: colorFor(d), fillOpacity: hasFp ? 0 : 1, opacity: hasFp ? 0 : 1,
+      color: sel ? '#000' : (d.sourced ? (d.include ? '#ffffff' : '#000') : '#000'), weight: sel ? 4 : (d.sourced ? 2 : 1.5),
+      dashArray: d.sourced || sel ? null : '3 3'
+    });
+  });
+}
+
+function render() {
+  const rows = filtered();
+  shownIds = new Set(rows.map(d => d.id));
+  ALL.forEach(d => {
+    const m = markers[d.id] ||= L.circleMarker([d.lat, d.lon], { fillOpacity: 1 }).on('click', () => select(d.id)).bindTooltip(tip(d), { direction: 'top', offset: [0, -8] });
+    if (!shownIds.has(d.id)) { layer.removeLayer(m); return; }
+    if (!layer.hasLayer(m)) layer.addLayer(m);
+  });
+  styleMarkers();
+  drawFootprints();
+  if (selected && markers[selected] && shownIds.has(selected)) markers[selected].bringToFront();
+
+  const inc = rows.filter(d => d.include);
+  const units = inc.reduce((s, d) => s + (d.units || 0), 0), withUnits = inc.filter(d => d.units).length;
+  const rents = inc.map(d => d.rent_mid_eur).filter(v => v != null).sort((a, b) => a - b);
+  const med = rents.length ? (rents.length % 2 ? rents[(rents.length - 1) / 2] : (rents[rents.length / 2 - 1] + rents[rents.length / 2]) / 2) : null;
+  document.getElementById('k-n').textContent = rows.length.toLocaleString('en-GB');
+  document.getElementById('k-u').textContent = fmtN(units);
+  document.getElementById('k-u-l').textContent = `Rental homes (${withUnits} schemes with counts)`;
+  const countries = new Set(rows.map(d => d.country)), cities = new Set(rows.map(d => d.city));
+  document.getElementById('k-c').textContent = countries.size === 1 ? cities.size : countries.size;
+  document.getElementById('k-c-l').textContent = countries.size === 1 ? `Cities in ${[...countries][0]}` : `Countries | ${cities.size} cities`;
+  document.getElementById('k-r').textContent = med ? eur(med) : '–';
+  document.getElementById('k-r-l').textContent = `Median asking rent / month (${rents.length} schemes)`;
+
+  document.getElementById('count').textContent = `${rows.length} of ${ALL.filter(d => d.include).length} schemes${document.getElementById('f-excl').checked ? ' (incl. excluded)' : ''}`;
+  document.getElementById('list').innerHTML = rows.slice(0, 400).map(d => `
+    <div class="item${d.id === selected ? ' sel' : ''}${d.include ? '' : ' excl'}" data-id="${d.id}">
+      <span class="thumb">${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()"><span class="sw${d.sourced ? '' : ' unv'}" style="background:${colorFor(d)}"></span></span>
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)}, ${esc(d.country)} | ${esc(d.operator || d.owner || nice(d.btr_type))} | ${nice(d.status)}</div></div>
+      <div class="p">${d.units ? d.units.toLocaleString('en-GB') : '–'}<small>${d.rent_mid_eur ? eur(d.rent_mid_eur) + ' / mo' : 'homes'}</small></div>
+    </div>`).join('') + (rows.length > 400 ? `<div class="count">Showing the first 400. Filter or search to narrow down.</div>` : '');
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => select(el.dataset.id, true));
+
+  cityPts = {};
+  rows.forEach(d => (cityPts[`${d.city}, ${d.country_iso2}`] ||= []).push([d.lat, d.lon]));
+  document.getElementById('city-jump').innerHTML = `<option value="">Jump to city (${Object.keys(cityPts).length})</option><option value="__all">Europe view</option>` +
+    Object.keys(cityPts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${cityPts[c].length})</option>`).join('');
+  drawLegend();
+  renderDetail();
+}
+
+function select(id, fly) {
+  selected = id;
+  const d = ALL.find(x => x.id === id);
+  if (fly && d) {
+    const f = fpById[id];
+    if (f) map.flyToBounds(L.geoJSON(f).getBounds(), { maxZoom: 18, padding: [120, 120] });
+    else map.flyTo([d.lat, d.lon], Math.max(map.getZoom(), d.geo_precision === 'building' ? 16 : 14));
+  }
+  render();
+  document.querySelector('aside').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sourcesFor(d) {
+  const out = [], seen = new Set();
+  const add = (what, url, label) => { if (url && !seen.has(url)) { seen.add(url); out.push({ what, url, label: label || host(url) }); } };
+  add('Scheme / operator page', d.website);
+  add('Scheme facts', d.source_url, d.source_name);
+  d.evidence.forEach(e => add(`${nice(e.type)}${e.date ? ' (' + e.date + ')' : ''}`, e.source_url, e.source_name));
+  if (d.osm) add('Building outline', 'https://www.openstreetmap.org/' + d.osm, 'OpenStreetMap ' + d.osm);
+  return out;
+}
+
+function evLine(e) {
+  let fig = '';
+  if (e.type === 'asking_rent') {
+    const lo = e.rent_low_local, hi = e.rent_high_local;
+    const loc = lo && hi && lo !== hi ? `${e.currency} ${Math.round(lo).toLocaleString('en-GB')} – ${Math.round(hi).toLocaleString('en-GB')}` : `${e.currency} ${Math.round(lo || hi).toLocaleString('en-GB')}`;
+    fig = `${loc} / month${e.currency !== 'EUR' ? ` (${eur(e.rent_low_eur || e.rent_high_eur)}${e.rent_high_eur && e.rent_low_eur !== e.rent_high_eur ? ' – ' + eur(e.rent_high_eur) : ''})` : ''}`;
+  } else if (e.value_local) {
+    fig = `${e.currency} ${(e.value_local / 1e6).toFixed(1)}m${e.currency !== 'EUR' ? ` (${eur(e.value_eur)})` : ''}`;
+  }
+  return `<div class="ev"><b>${nice(e.type)}</b>${e.date ? ' | ' + esc(e.date) : ''}${fig ? ' | ' + fig : ''}
+    ${e.unit_desc ? '<br>' + esc(e.unit_desc) : ''}
+    <br>${nice(e.source_type)}: ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">${esc(e.source_name || host(e.source_url))}</a>` : esc(e.source_name) + ' <span class="tag unv">No source link</span>'}
+    <span class="tag">${esc(e.confidence)} confidence</span>
+    ${e.notes ? `<br><span style="color:#666">${esc(e.notes)}</span>` : ''}</div>`;
+}
+
+let aerialMap = null;
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const d = ALL.find(x => x.id === selected);
+  if (!d) { el.classList.remove('show'); return; }
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const src = sourcesFor(d);
+  el.innerHTML = `
+    <button class="close" title="Close">×</button>
+    <div class="hero" id="aerial"></div>
+    <div class="credit">Aerial view${d.geo_precision !== 'building' ? ': location approximate' : ''}. Imagery &copy; Esri, Maxar, Earthstar Geographics${d.footprint ? '; outline &copy; OpenStreetMap contributors' : ''}</div>
+    <div class="body">
+    <h2>${esc(d.name)}</h2>
+    <div class="sub">${esc(d.city)}, ${esc(d.country)} | ${typeLabel[d.btr_type] || nice(d.btr_type)} | ${nice(d.status)}
+      ${d.include ? '' : ' <span class="tag ex">Excluded</span>'}${d.sourced ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
+    <dl>
+      ${f('Homes', d.units ? d.units.toLocaleString('en-GB') : '')}
+      ${f('Asking rent', d.rent_mid_eur ? `${eur(d.rent_from_eur)}${d.rent_to_eur !== d.rent_from_eur ? ' – ' + eur(d.rent_to_eur) : ''} / month <span style="color:#666">(${esc(d.rent_date) || 'undated'})</span>` : '')}
+      ${f('Rent regime', esc(regimeLabel[d.rent_regime] || ''))}
+      ${f('Operator', esc(d.operator))}${f('Owner / investor', esc(d.owner))}${f('Developer', esc(d.developer))}
+      ${f(d.status === 'operational' ? 'Opened' : 'Expected', esc(d.year))}
+      ${f('Floors', d.floors ? d.floors + (d.floors_from_osm ? ' <span style="color:#666">(OpenStreetMap)</span>' : '') : '')}
+      ${f('Address', esc([d.address, d.postcode].filter(Boolean).join(', ')))}
+      ${f('Location', esc(precLabel[d.geo_precision] || d.geo_precision) + (d.footprint ? '; building outline matched' : ''))}
+      ${f('Also known as', esc(d.aka.join(', ')))}
+      ${f('Website', d.website ? `<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(host(d.website))}</a>` : '')}
+      ${f('Notes', esc(d.notes))}${f('Confidence', esc(d.confidence))}${f('Scheme ID', d.id)}
+    </dl>
+    <h3>Rent and deal evidence (${d.evidence.length})</h3>
+    ${d.evidence.length ? d.evidence.map(evLine).join('') : '<div class="ev" style="color:#666">No rent or deal evidence yet.</div>'}
+    <h3>Sources</h3>
+    ${src.length ? src.map(x => `<div class="ev">${esc(x.what)}: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></div>`).join('') : '<div class="ev" style="color:#666">No source links yet.</div>'}
+    </div>`;
+  el.classList.add('show');
+  el.querySelector('.close').onclick = () => { selected = null; render(); };
+  if (aerialMap) { aerialMap.remove(); aerialMap = null; }
+  aerialMap = L.map('aerial', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
+    doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([d.lat, d.lon], d.geo_precision === 'building' ? 17 : 15);
+  L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(aerialMap);
+  const fp = fpById[d.id];
+  if (fp) {
+    const g = L.geoJSON(fp, { style: { color: '#f97316', weight: 3, fill: false } }).addTo(aerialMap);
+    aerialMap.fitBounds(g.getBounds(), { maxZoom: 18, padding: [30, 30] });
+  } else if (d.geo_precision === 'building') {
+    L.circleMarker([d.lat, d.lon], { radius: 9, color: '#fff', weight: 2, fill: false }).addTo(aerialMap);
+  }
+}
+
+function downloadCsv() {
+  const cols = ['id','name','address','postcode','city','country','lat','lon','geo_precision','operator','owner','developer','btr_type','status','year','units','floors','rent_regime','rent_from_eur','rent_to_eur','rent_mid_eur','rent_date','include','confidence','website','source_url','osm','notes'];
+  const q = v => { const s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [cols.join(','), ...filtered().map(d => cols.map(c => q(d[c])).join(','))].join('\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'europe_btr_schemes.csv' });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+['q','f-country','f-type','f-status','f-sort','f-excl'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.querySelectorAll('#colour button').forEach(b => b.onclick = () => {
+  colourBy = b.dataset.c; document.querySelectorAll('#colour button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+document.getElementById('dl').onclick = downloadCsv;
+document.getElementById('city-jump').onchange = e => {
+  const c = e.target.value; e.target.value = '';
+  if (c === '__all') return map.flyTo([50, 7], 4.5);
+  const pts = cityPts[c]; if (!pts) return;
+  pts.length === 1 ? map.flyTo(pts[0], 16) : map.flyToBounds(pts, { padding: [60, 60], maxZoom: 15 });
+};
+render();
+</script>
+</body>
+</html>
