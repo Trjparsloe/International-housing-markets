@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S9R4L6FNGH"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-S9R4L6FNGH');
+    </script>
+<title>Student Accommodation in Europe | International Housing Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/pbsa_schemes.js"></script>
+<style>
+  /* International Housing Markets theme: Petrona, black and white, orange accent, Bauhaus hard edges. */
+  :root {
+    --font:"Petrona", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, serif;
+    --orange:#f97316; --yellow:#facc15; --ink:#000; --text:#212121; --muted:#666; --line:#eee; --soft:#f5f5f5; --grey:#d1d5db;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:var(--font); color:var(--text); background:#fff; }
+  .app { display:grid; grid-template-columns:440px 1fr; grid-template-rows:60px 1fr; height:100vh; }
+  header { grid-column:1 / -1; display:flex; align-items:center; gap:28px; padding:0 28px; background:rgba(255,255,255,.95); border-bottom:1px solid var(--line); position:relative; z-index:1000; }
+  header .logo { font-weight:800; text-transform:uppercase; letter-spacing:3px; font-size:.9rem; color:var(--ink); text-decoration:none; }
+  header h1 { margin:0; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--orange); }
+  header .meta { margin-left:auto; font-size:.75rem; color:var(--muted); font-style:italic; }
+  aside { overflow-y:auto; padding:24px 24px 48px; background:#fff; border-right:1px solid var(--line); }
+  .mapwrap { position:relative; min-height:0; overflow:hidden; }
+  #map { height:100%; background:#f3f3f3; }
+
+  .lead { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:4px; line-height:1.4; color:var(--ink); border-left:3px solid var(--orange); padding-left:16px; margin:0 0 20px; }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px; }
+  .kpi { border:2px solid var(--ink); padding:6px 10px; background:#fff; }
+  .kpi .v { font-size:1.2rem; font-weight:900; line-height:1.15; color:var(--ink); }
+  .kpi .l { font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:1px; }
+  .kpi.hot { background:var(--orange); box-shadow:4px 4px 0 var(--ink); }
+  .kpi.hot .v, .kpi.hot .l { color:#fff; }
+
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .filters input[type=search], .filters select { width:100%; font:inherit; font-size:.85rem; padding:8px 10px; border:2px solid var(--ink); border-radius:0; background:#fff; color:var(--ink); }
+  .filters input:focus, .filters select:focus { outline:none; border-color:var(--orange); }
+  .filters .full { grid-column:1 / -1; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.85rem; margin-bottom:14px; flex-wrap:wrap; }
+  .toggle { display:inline-flex; border:2px solid var(--ink); }
+  .toggle button { font:inherit; font-size:.8rem; font-weight:600; border:0; background:#fff; padding:4px 10px; cursor:pointer; color:var(--ink); }
+  .toggle button.on { background:var(--ink); color:#fff; }
+  label.chk { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  label.chk input { accent-color:var(--orange); }
+  .pill { font:inherit; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; background:#fff; color:var(--ink); padding:6px 12px; cursor:pointer; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+  .pill:hover { background:var(--orange); color:#fff; }
+  .pill:active { transform:translate(3px,3px); box-shadow:none; }
+  .linkbtn { font:inherit; font-size:.8rem; background:none; border:0; padding:0; color:#c2410c; text-decoration:underline; cursor:pointer; }
+
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .item { background:#fff; cursor:pointer; display:grid; grid-template-columns:72px 1fr auto; gap:12px; align-items:center; border:2px solid var(--line); padding:6px 10px 6px 6px; transition:transform .15s ease, border-color .15s ease; }
+  .item:hover { border-color:var(--ink); transform:translateY(-2px); }
+  .item.sel { border-color:var(--ink); box-shadow:5px 5px 0 var(--orange); }
+  .item.excl { opacity:.55; }
+  .thumb { width:72px; height:56px; background:var(--soft) center/cover no-repeat; position:relative; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.4rem; color:#bbb; }
+  .thumb .sw { position:absolute; left:-2px; bottom:-2px; width:14px; height:14px; border:2px solid #fff; z-index:1; }
+  .thumb .sw.unv { border-style:dashed; border-color:var(--ink); }
+  .thumb img.aerial { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .item .n { font-size:.95rem; font-weight:700; line-height:1.2; color:var(--ink); }
+  .item .s { font-size:.75rem; color:var(--muted); }
+  .item .p { font-size:.95rem; font-weight:800; text-align:right; white-space:nowrap; color:var(--ink); }
+  .item .p small { display:block; font-size:.7rem; font-weight:400; color:var(--muted); }
+  .count { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:6px 0 10px; }
+
+  .item:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .empty { font-size:.85rem; color:var(--muted); border:2px dashed var(--grey); padding:14px; line-height:1.5; }
+
+  /* Scheme card: slides in over the right of the map */
+  .detail { position:absolute; top:0; right:0; bottom:0; width:min(460px, 92%); z-index:1001; background:#fff; border-left:3px solid var(--ink); box-shadow:-10px 0 28px rgba(0,0,0,.14); overflow-y:auto; overscroll-behavior:contain;
+    transform:translateX(calc(100% + 40px)); visibility:hidden; transition:transform .28s ease, visibility 0s linear .28s; }
+  .detail.show { transform:none; visibility:visible; transition:transform .28s ease; }
+  .detail .hero { width:100%; height:260px; background:var(--soft); border-bottom:3px solid var(--ink); }
+  /* Country insights (same card) */
+  .ins-head { padding:18px 16px 14px; border-bottom:3px solid var(--ink); background:var(--soft); }
+  .ins-head .eyebrow { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; color:var(--orange); margin-bottom:6px; }
+  .ins-head select { font:inherit; font-size:1.3rem; font-weight:900; color:var(--ink); border:2px solid var(--ink); background:#fff; padding:4px 8px; max-width:calc(100% - 44px); border-radius:0; }
+  .ins-head .note { font-size:.75rem; color:var(--muted); margin-top:8px; font-style:italic; }
+  .detail .kpis { margin:0 0 14px; }
+  .bars { display:grid; gap:4px; font-size:.8rem; margin:0 0 6px; }
+  .bar { display:grid; grid-template-columns:minmax(0, 132px) 1fr auto; gap:8px; align-items:center; }
+  .bar .bl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .bt { height:10px; background:var(--soft); }
+  .bar .bt i { display:block; height:100%; background:var(--orange); }
+  .bar .bv { font-weight:700; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+  .bar .bv small { font-weight:400; color:var(--muted); }
+  .bar.go { cursor:pointer; }
+  .bar.go:hover .bl { color:#c2410c; text-decoration:underline; }
+  .detail .list { gap:6px; }
+  a.ctry { color:inherit; text-decoration:underline; text-decoration-color:var(--orange); }
+  .mapwrap .leaflet-right { transition:right .28s ease; }
+  .mapwrap.open .leaflet-right { right:min(460px, 92%); }
+  .detail img.hero { object-fit:cover; display:block; }
+  .detail .credit { font-size:.68rem; color:var(--muted); padding:4px 16px 0; font-style:italic; }
+  .detail .body { padding:12px 16px 16px; }
+  .detail h2 { font-size:1.4rem; font-weight:900; margin:0 0 2px; color:var(--ink); line-height:1.15; padding-right:36px; }
+  .detail .sub { font-size:.8rem; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
+  .detail dl { display:grid; grid-template-columns:110px 1fr; gap:4px 10px; font-size:.85rem; margin:0 0 12px; }
+  .detail dt { color:var(--muted); }
+  .detail dd { margin:0; overflow-wrap:anywhere; }
+  .detail h3 { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; margin:14px 0 6px; color:var(--ink); border-left:3px solid var(--orange); padding-left:10px; }
+  .ev { font-size:.8rem; border-top:1px solid var(--line); padding:7px 0; line-height:1.45; }
+  .ev b { font-weight:700; }
+  .tag { display:inline-block; font-size:.68rem; padding:0 6px; border:1px solid var(--grey); margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
+  .tag.unv { border-color:var(--orange); color:#c2410c; background:#fff7ed; }
+  .tag.ex { border-color:#000; background:#000; color:#fff; }
+  .close { position:sticky; top:10px; float:right; margin:10px 10px -44px 0; width:34px; height:34px; border:2px solid var(--ink); background:#fff; font-size:20px; cursor:pointer; line-height:1; z-index:1000; box-shadow:3px 3px 0 var(--ink); }
+  .close:hover { background:var(--yellow); }
+  a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
+  a:hover { color:var(--orange); }
+  .about { font-size:.8rem; color:var(--muted); line-height:1.5; margin:26px 0 0; border-top:1px solid var(--line); padding-top:12px; }
+
+  .legend { background:#fff; padding:10px 12px; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); font-family:var(--font); font-size:.8rem; color:var(--ink); line-height:1.7; }
+  .legend .t { font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:2px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .leaflet-tooltip { font-family:var(--font); font-size:.85rem; border-radius:0; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); padding:6px 10px; }
+  .leaflet-bar, .leaflet-control-layers { border:2px solid var(--ink) !important; border-radius:0 !important; font-family:var(--font); }
+  .leaflet-bar a { border-radius:0 !important; color:var(--ink); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
+    header .meta { display:none; }
+    .mapwrap { grid-row:2; height:55vh; }
+    aside { grid-row:3; overflow:visible; border-right:0; }
+    .detail { position:fixed; top:auto; left:0; width:100%; max-height:80vh; z-index:1200; border-left:0; border-top:3px solid var(--ink); transform:translateY(calc(100% + 40px)); }
+    .detail .hero { height:200px; }
+    .mapwrap.open .leaflet-right { right:0; }
+  }
+  @media (max-width: 600px) {
+    header { gap:10px; padding:0 14px; }
+    header .logo { font-size:.68rem; letter-spacing:1.5px; line-height:1.15; flex:1 1 0; min-width:0; }
+    header h1 { font-size:.62rem; line-height:1.2; flex:1 1 0; min-width:0; text-align:right; }
+    aside { padding:16px 14px 40px; }
+    .lead { font-size:.78rem; letter-spacing:2px; }
+    .kpi .v { font-size:1.1rem; }
+    .legend { font-size:.68rem; line-height:1.45; padding:6px 8px; box-shadow:3px 3px 0 var(--ink); }
+    .detail dl { grid-template-columns:90px 1fr; }
+  }
+  /* site header menu (same as the main site) */
+  header .meta { display:none; }
+  aside .meta { margin:-8px 0 18px; font-size:.75rem; color:var(--muted); font-style:italic; }
+  .header-nav { margin-left:auto; display:flex; align-items:center; gap:30px; }
+  .header-nav a, .nav-dropdown-toggle { text-decoration:none; color:var(--muted); font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; transition:color .2s ease; }
+  .header-nav a:hover { color:var(--orange); }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-toggle { background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
+  .nav-caret { font-size:.65em; margin-left:2px; }
+  .nav-dropdown:hover .nav-dropdown-toggle, .nav-dropdown:focus-within .nav-dropdown-toggle { color:var(--orange); }
+  .nav-dropdown-menu { position:absolute; top:100%; right:-18px; min-width:180px; padding:8px 0; margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.08); display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .15s ease, visibility .15s ease; z-index:1001; }
+  .nav-dropdown-menu::before { content:""; position:absolute; top:-14px; left:0; right:0; height:14px; }
+  .nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown:focus-within .nav-dropdown-menu { opacity:1; visibility:visible; }
+  .header-nav .nav-dropdown-menu a, .nav-dropdown-soon { display:block; padding:8px 18px; white-space:nowrap; }
+  .header-nav .nav-dropdown-menu a:hover { background:#faf7f4; }
+  .header-nav .nav-dropdown-menu a[aria-current="page"] { color:var(--orange); }
+  .nav-dropdown-group { display:block; padding:8px 18px 2px; color:#999; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; cursor:default; }
+  .header-nav .nav-dropdown-menu a.nav-sub { padding-left:32px; }
+  .header-nav .nav-dropdown-menu a.nav-sub + a:not(.nav-sub) { margin-top:6px; border-top:1px solid var(--line); padding-top:12px; }
+  .nav-dropdown-soon { color:#aaa; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; cursor:default; }
+  .nav-dropdown-soon em { font-style:italic; text-transform:none; letter-spacing:0; font-weight:400; margin-left:4px; }
+  @media (max-width: 900px) { header h1 { display:none; } }
+  @media (max-width: 600px) {
+    .header-nav { gap:12px; }
+    .header-nav a, .nav-dropdown-toggle { font-size:.66rem; letter-spacing:.5px; }
+    .header-nav > a[href$="contact.html"] { display:none; }
+    header .logo { flex:0 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="logo" href="../index.html">Home</a>
+    <h1>Student Accommodation in Europe</h1>
+    <nav class="header-nav">
+      <a href="../index.html#map-wrapper">Map</a>
+      <a href="../index.html#registry">Registry</a>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-dropdown-toggle" aria-haspopup="true">Databases <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <span class="nav-dropdown-group">Build to Rent</span>
+          <a class="nav-sub" href="../europe_btr/">Europe</a>
+          <a class="nav-sub" href="../apac_btr/">Asia-Pacific</a>
+          <a href="../prime_database/">Super Prime</a>
+          <a href="./" aria-current="page">Student</a>
+        </div>
+      </div>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </header>
+  <aside>
+    <p class="lead">Europe's purpose-built student accommodation, building by building</p>
+    <div class="meta" id="meta"></div>
+
+    <div class="filters">
+      <input class="full" type="search" id="q" placeholder="Search scheme, city, operator, investor, university">
+      <select id="f-country" aria-label="Country"><option value="">All countries</option></select>
+      <select id="f-city" aria-label="City"><option value="">All cities</option></select>
+      <select id="f-operator" aria-label="Operator"><option value="">All operators</option></select>
+      <button class="pill" id="ins" title="Profile of a country: schemes, beds, rents, operators, universities, pipeline">Country insights</button>
+      <select id="f-status" aria-label="Status"><option value="">All statuses</option><option value="operational">Operational</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
+      <select id="f-beds" aria-label="Beds"><option value="">Any size</option><option value="0-199">Under 200 beds</option><option value="200-499">200 – 499 beds</option><option value="500-999">500 – 999 beds</option><option value="1000-99999">1,000+ beds</option><option value="none">Beds not known</option></select>
+      <select id="f-type" aria-label="Type"><option value="">All types</option><option value="private_pbsa">Private PBSA</option><option value="university_partnership">University partnership</option><option value="hybrid">Hybrid (student + hotel)</option><option value="university_owned">University / public halls</option></select>
+      <select id="f-sort" aria-label="Sort"><option value="beds">Sort: most beds</option><option value="rent">Sort: rent</option><option value="year">Sort: newest</option><option value="name">Sort: name</option></select>
+    </div>
+    <div class="row">
+      <div class="toggle" id="colour"><button data-c="status" class="on">Status</button><button data-c="type">Type</button><button data-c="rent">Rent</button></div>
+      <label class="chk" title="Records found but excluded (closed, duplicates, out of scope)"><input type="checkbox" id="f-excl"> Show excluded</label>
+      <button class="pill" id="dl">Download CSV</button>
+    </div>
+    <div class="row">
+      <div class="count" id="count"></div>
+      <label class="chk" title="List and count only the schemes in the current map view"><input type="checkbox" id="f-view" checked> Map view only</label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes</div></div>
+      <div class="kpi hot"><div class="v" id="k-b">–</div><div class="l" id="k-b-l">Student beds</div></div>
+      <div class="kpi"><div class="v" id="k-c">–</div><div class="l" id="k-c-l">Countries</div></div>
+      <div class="kpi"><div class="v" id="k-o">–</div><div class="l" id="k-o-l">Operators</div></div>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="about">
+      <b>What's included:</b> purpose-built student accommodation (PBSA) run by private or institutional operators, whether operational, under construction or in the pipeline. It also includes university-owned halls that a private operator runs under a long-term partnership, student/hotel hybrids such as The Social Hub, and a few notable public halls. The UK is not covered. It doesn't include hostels, hotels or co-living for young professionals (see the <a href="../europe_btr/">European build to rent map</a>).<br><br>
+      Rents are operator or portal asking rents for a single bed, converted to euros per month (weekly rents × 52 / 12). Some include bills and some don't: see each scheme. University distances are straight lines from the building to the university's main mapped location, so treat them as a guide.<br><br>
+      Compiled from operator websites, investor reports, trade press, planning records and student-housing portals. A dashed marker means there's no source link yet. Zoom in to see building outlines, which come from &copy; OpenStreetMap contributors (ODbL). Currency conversion: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>.
+    </p>
+  </aside>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="detail" id="detail" role="dialog" aria-label="Scheme details"></div>
+  </div>
+</div>
+
+<script>
+const ALL = window.PBSA_SCHEMES || [];
+const META = window.PBSA_META || {};
+const FP = window.PBSA_FOOTPRINTS || { features: [] };
+const STATUS_C = { operational: '#ea580c', under_construction: '#facc15', pipeline: '#9ca3af', withdrawn: '#000', closed: '#000' };
+const TYPE_C = { private_pbsa: '#ea580c', university_partnership: '#2563eb', hybrid: '#7c2d12', university_owned: '#16a34a' };
+const RENT_BINS = [
+  { max: 500, color: '#fed7aa', label: 'Under €500' },
+  { max: 700, color: '#fb923c', label: '€500 – 700' },
+  { max: 900, color: '#ea580c', label: '€700 – 900' },
+  { max: Infinity, color: '#7c2d12', label: '€900 and over' },
+];
+const NONE = '#d1d5db';
+let colourBy = 'status', selected = null;
+
+const nice = s => (s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur = v => v == null ? '–' : '€' + Math.round(v).toLocaleString('en-GB');
+const fmtN = v => v == null ? '–' : v >= 1e4 ? (v/1e3).toFixed(v >= 1e5 ? 0 : 1) + 'k' : v.toLocaleString('en-GB');
+const host = u => (u || '').replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+const typeLabel = { private_pbsa: 'Private PBSA', university_partnership: 'University partnership', hybrid: 'Hybrid (student + hotel)', university_owned: 'University / public halls' };
+const precLabel = { building: 'Building (address match)', site: 'Site (named campus in OpenStreetMap)', street: 'Street (approximate)', area: 'Neighbourhood (approximate)', postcode: 'Postcode area (approximate)', city: 'City centre only (approximate)' };
+const billsLabel = { yes: 'bills included', no: 'bills extra', mixed: 'bills vary by room' };
+function colorFor(d) {
+  if (!d.include) return '#ffffff';
+  if (colourBy === 'type') return TYPE_C[d.pbsa_type] || NONE;
+  if (colourBy === 'rent') return d.rent_mid_eur == null ? NONE : RENT_BINS.find(b => d.rent_mid_eur < b.max).color;
+  return STATUS_C[d.status] || NONE;
+}
+const radiusFor = d => d.beds ? Math.min(16, 4 + Math.sqrt(d.beds) / 2.6) : 5;
+
+document.getElementById('meta').textContent =
+  `${META.scheme_count} schemes | ${(META.beds || 0).toLocaleString('en-GB')} beds | ${META.footprints} building outlines | built ${META.built}`;
+[...new Set(ALL.map(d => d.country))].sort().forEach(c => document.getElementById('f-country').add(new Option(c, c)));
+
+// Map: canvas dots, SVG building outlines from street zoom
+const dotRenderer = L.canvas({ padding: 0.5 });
+const HOME = [[36, -9.5], [60, 25]];
+const map = L.map('map', { zoomControl: true, renderer: dotRenderer, scrollWheelZoom: false,
+  zoomSnap: 0, zoomDelta: 0.5 }).fitBounds(HOME);
+
+// Continuous wheel / trackpad zoom (same as the prime residences map): each wheel event moves a target zoom,
+// and every animation frame eases the map towards it, keeping the point under the cursor fixed. Existing
+// tiles and dots are scaled during the glide; new tiles load once on finish (one zoomstart ... zoomend pair).
+(() => {
+  let wz = null;
+  const frame = () => {
+    const z = map.getZoom(), dz = wz.target - z;
+    const nz = Math.abs(dz) < 0.002 ? wz.target : z + dz * 0.15;
+    const half = map.getSize().divideBy(2);
+    const offset = wz.point.subtract(half).multiplyBy(1 - 1 / map.getZoomScale(nz, z));
+    map._move(map.containerPointToLatLng(half.add(offset)), nz);
+    if (nz === wz.target && wz.idle) { map._moveEnd(true); wz = null; return; }
+    wz.raf = requestAnimationFrame(frame);
+  };
+  map.getContainer().addEventListener('wheel', e => {
+    e.preventDefault();
+    let px = e.deltaMode === 1 ? e.deltaY * 20 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    if (e.ctrlKey) px *= 2.5;  // trackpad pinch arrives as small ctrl+wheel deltas
+    px = Math.max(-150, Math.min(150, px));  // cap momentum bursts from fast flicks
+    if (!wz) {
+      map._stop();
+      map._moveStart(true, false);
+      wz = { target: map.getZoom() };
+      wz.raf = requestAnimationFrame(frame);
+    }
+    wz.point = map.mouseEventToContainerPoint(e);
+    wz.target = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), wz.target - px / 450));
+    wz.idle = false;
+    clearTimeout(wz.timer);
+    wz.timer = setTimeout(() => { if (wz) wz.idle = true; }, 120);
+  }, { passive: false });
+})();
+// Redraw the dots at their true size on every frame of a glide (wheel zoom and fly-to), rather than letting
+// Leaflet scale the whole canvas and snap it back at the end.
+map.on('move', () => {
+  if (!map._animatingZoom && dotRenderer._map && dotRenderer._zoom !== map.getZoom()) dotRenderer._onZoomEnd();
+});
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const grey = L.layerGroup([
+  L.tileLayer(ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, updateWhenZooming: false, keepBuffer: 4, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }),
+  L.tileLayer(ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, updateWhenZooming: false, keepBuffer: 4 })
+]).addTo(map);
+const sat = L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 19, maxZoom: 19, updateWhenZooming: false, keepBuffer: 4, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' });
+L.control.layers({ 'Light grey': grey, 'Satellite': sat }, null, { position: 'topright' }).addTo(map);
+map.attributionControl.addAttribution('Building outlines &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+
+const FP_ZOOM = 15;
+const svg = L.svg({ padding: 0.5 });
+const fpById = {};
+FP.features.forEach(f => fpById[f.properties.id] = f);
+const fpLayer = L.geoJSON(null, { renderer: svg, style: () => ({}) });
+const layer = L.layerGroup().addTo(map);
+const markers = {};
+
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = () => { const el = L.DomUtil.create('div', 'legend'); el.id = 'legend'; return el; };
+legend.addTo(map);
+function drawLegend() {
+  let rows;
+  if (colourBy === 'type') rows = Object.entries(TYPE_C).map(([k, c]) => [c, typeLabel[k]]);
+  else if (colourBy === 'rent') rows = [...RENT_BINS.map(b => [b.color, b.label]), [NONE, 'No rent yet']];
+  else rows = [['#ea580c', 'Operational'], ['#facc15', 'Under construction'], ['#9ca3af', 'Pipeline']];
+  document.getElementById('legend').innerHTML =
+    `<div class="t">${colourBy === 'rent' ? 'Rent from, € / month' : colourBy === 'type' ? 'Scheme type' : 'Status'}</div>` +
+    rows.map(([c, l]) => `<div><i style="background:${c}"></i>${l}</div>`).join('') +
+    `<div><i style="background:#fff;outline:1.5px dashed #000;outline-offset:-1px"></i>No source link</div>` +
+    `<div style="color:#666;font-style:italic">Size shows beds. Zoom in for building outlines</div>`;
+}
+
+const val = id => document.getElementById(id).value;
+function matches(d, skip) {
+  const q = val('q').trim().toLowerCase(), b = val('f-beds');
+  if (!document.getElementById('f-excl').checked && !d.include) return false;
+  if (skip !== 'country' && val('f-country') && d.country !== val('f-country')) return false;
+  if (skip !== 'city' && val('f-city') && `${d.city}, ${d.country_iso2}` !== val('f-city')) return false;
+  if (skip !== 'operator' && val('f-operator') && (d.operator || '(not known)') !== val('f-operator')) return false;
+  if (val('f-status') && d.status !== val('f-status')) return false;
+  if (val('f-type') && d.pbsa_type !== val('f-type')) return false;
+  if (b === 'none' && d.beds) return false;
+  if (b && b !== 'none') { const [lo, hi] = b.split('-').map(Number); if (!d.beds || d.beds < lo || d.beds > hi) return false; }
+  if (q && ![d.name, d.city, d.operator, d.owner, d.developer, d.address, ...(d.aka || []), ...d.universities.map(u => u.name)].join(' ').toLowerCase().includes(q)) return false;
+  return true;
+}
+function filtered() {
+  const rows = ALL.filter(d => matches(d));
+  const key = { beds: d => d.beds ?? -1, rent: d => d.rent_mid_eur ?? -1, year: d => parseInt(d.year) || -1 }[val('f-sort')];
+  return key ? rows.sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name)) : rows.sort((a, b) => a.name.localeCompare(b.name));
+}
+// City and operator options follow the other filters, so they never offer an empty combination.
+function refillSelect(id, skip, keyFn, allLabel) {
+  const el = document.getElementById(id), cur = el.value, counts = {};
+  ALL.filter(d => matches(d, skip)).forEach(d => { const k = keyFn(d); counts[k] = (counts[k] || 0) + 1; });
+  if (cur && !counts[cur]) counts[cur] = 0;
+  el.innerHTML = `<option value="">${allLabel} (${Object.keys(counts).filter(k => counts[k]).length})</option>` +
+    Object.keys(counts).sort((a, b) => a.localeCompare(b)).map(k => `<option value="${esc(k)}">${esc(k)} (${counts[k]})</option>`).join('');
+  el.value = cur;
+}
+
+function aerialThumb(d) {
+  const dy = d.geo_precision === 'building' ? 0.0011 : 0.004, dx = dy * 4 / 3 / Math.cos(d.lat * Math.PI / 180);
+  return ESRI + 'World_Imagery/MapServer/export?bboxSR=4326&imageSR=3857' +
+    `&bbox=${(d.lon - dx).toFixed(5)},${(d.lat - dy).toFixed(5)},${(d.lon + dx).toFixed(5)},${(d.lat + dy).toFixed(5)}&size=144,108&format=jpg&f=image`;
+}
+
+function tip(d) {
+  return `<b>${esc(d.name)}</b><br>${esc(d.city)} | ${d.beds ? d.beds.toLocaleString('en-GB') + ' beds' : 'beds n/k'}${d.rent_from_eur ? ' | from ' + eur(d.rent_from_eur) + ' / month' : ''}<br><span style="color:#666">${esc(d.operator || d.owner || '')}</span>`;
+}
+
+let shownIds = new Set();
+function drawFootprints() {
+  fpLayer.clearLayers();
+  if (map.getZoom() < FP_ZOOM) { if (map.hasLayer(fpLayer)) map.removeLayer(fpLayer); return; }
+  const b = map.getBounds().pad(0.3);
+  ALL.forEach(d => {
+    const f = fpById[d.id];
+    if (!f || !shownIds.has(d.id) || !b.contains([d.lat, d.lon])) return;
+    const sel = d.id === selected;
+    L.geoJSON(f, { renderer: svg, style: { color: '#000', weight: sel ? 3 : 1.5, fillColor: colorFor(d), fillOpacity: d.include ? .75 : .3, dashArray: d.sourced ? null : '4 3' } })
+      .on('click', () => select(d.id)).bindTooltip(tip(d), { sticky: true }).addTo(fpLayer);
+  });
+  if (!map.hasLayer(fpLayer)) fpLayer.addTo(map);
+}
+map.on('zoomend moveend', () => { drawFootprints(); styleMarkers(); });
+// The list and figures follow the map view. A fly-to started by clicking a list item doesn't re-filter the
+// list (it would collapse to the one building); the next pan or zoom by the user does.
+let freezeList = false;
+map.on('moveend', () => { if (freezeList) { freezeList = false; return; } renderList(); });
+['mousedown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { freezeList = false; }, { passive: true }));
+
+function styleMarkers() {
+  const z = map.getZoom();
+  ALL.forEach(d => {
+    const m = markers[d.id];
+    if (!m || !shownIds.has(d.id)) return;
+    const sel = d.id === selected, hasFp = z >= FP_ZOOM && fpById[d.id];
+    m.setRadius(hasFp ? 3 : radiusFor(d)).setStyle({
+      fillColor: colorFor(d), fillOpacity: hasFp ? 0 : 1, opacity: hasFp ? 0 : 1,
+      color: sel ? '#000' : (d.sourced ? (d.include ? '#ffffff' : '#000') : '#000'), weight: sel ? 4 : (d.sourced ? 2 : 1.5),
+      dashArray: d.sourced || sel ? null : '3 3'
+    });
+  });
+}
+
+let lastRows = [], listKey = '';
+const inBounds = (b, d) => [0, 360, -360].some(o => b.contains([d.lat, d.lon + o]));
+const drawerW = () => window.innerWidth > 900 ? document.getElementById('detail').offsetWidth : 0;
+const FILTER_IDS = ['q','f-country','f-city','f-operator','f-status','f-beds','f-type'];
+
+function render() {
+  refillSelect('f-city', 'city', d => `${d.city}, ${d.country_iso2}`, 'All cities');
+  refillSelect('f-operator', 'operator', d => d.operator || '(not known)', 'All operators');
+  const rows = filtered();
+  lastRows = rows;
+  shownIds = new Set(rows.map(d => d.id));
+  ALL.forEach(d => {
+    const m = markers[d.id] ||= L.circleMarker([d.lat, d.lon], { fillOpacity: 1 }).on('click', () => select(d.id)).bindTooltip(tip(d), { direction: 'top', offset: [0, -8] });
+    if (!shownIds.has(d.id)) { layer.removeLayer(m); return; }
+    if (!layer.hasLayer(m)) layer.addLayer(m);
+  });
+  styleMarkers();
+  drawFootprints();
+  if (selected && markers[selected] && shownIds.has(selected)) markers[selected].bringToFront();
+  drawLegend();
+  renderList(true);
+}
+
+// List and headline figures: the filtered schemes, narrowed to the map view unless "Map view only" is off.
+function renderList(force) {
+  const view = document.getElementById('f-view').checked, bnd = map.getBounds();
+  const rows = view ? lastRows.filter(d => inBounds(bnd, d)) : lastRows;
+  const key = rows.map(d => d.id).join('|') + '#' + selected;
+  if (!force && key === listKey) return;
+  listKey = key;
+
+  const inc = rows.filter(d => d.include);
+  const beds = inc.reduce((s, d) => s + (d.beds || 0), 0), withBeds = inc.filter(d => d.beds).length;
+  const countries = new Set(inc.map(d => d.country)), cities = new Set(inc.map(d => d.city + d.country_iso2));
+  const ops = new Set(inc.map(d => d.operator).filter(Boolean));
+  document.getElementById('k-n').textContent = inc.length.toLocaleString('en-GB');
+  document.getElementById('k-b').textContent = fmtN(beds);
+  const fromUnits = inc.filter(d => d.beds_from_units).length;
+  document.getElementById('k-b-l').textContent = `Student beds (${withBeds} with counts${fromUnits ? `, ${fromUnits} from units` : ''})`;
+  document.getElementById('k-c').textContent = countries.size === 1 ? cities.size : countries.size;
+  document.getElementById('k-c-l').textContent = countries.size === 1 ? `Cities in ${[...countries][0]}` : `Countries | ${cities.size} cities`;
+  document.getElementById('k-o').textContent = ops.size;
+  const rents = inc.map(d => d.rent_from_eur).filter(v => v != null).sort((a, b) => a - b);
+  const med = rents.length ? rents[Math.floor((rents.length - 1) / 2)] : null;
+  document.getElementById('k-o-l').textContent = `Operators${med ? ` | median rent from ${eur(med)}` : ''}`;
+
+  const anyFilter = FILTER_IDS.some(id => val(id));
+  const excl = document.getElementById('f-excl').checked ? ' (incl. excluded)' : '';
+  document.getElementById('count').innerHTML = (view
+      ? `${rows.length} of ${lastRows.length} schemes in view${excl}`
+      : `${rows.length} of ${ALL.filter(d => d.include).length} schemes${excl}`) +
+    (anyFilter ? ` | <button class="linkbtn" id="clear">Clear filters</button>` : '');
+  if (anyFilter) document.getElementById('clear').onclick = () => {
+    FILTER_IDS.forEach(id => document.getElementById(id).value = '');
+    render(); map.flyToBounds(HOME, { paddingBottomRight: [drawerW(), 0] });
+  };
+  document.getElementById('list').innerHTML = (rows.length ? '' : `<div class="empty">${lastRows.length
+      ? 'No schemes in this part of the map. Zoom out, pick a city, or untick "Map view only".'
+      : 'No schemes match these filters.'}</div>`) +
+    rows.slice(0, 400).map(d => `
+    <div class="item${d.id === selected ? ' sel' : ''}${d.include ? '' : ' excl'}" data-id="${d.id}" tabindex="0" role="button">
+      <span class="thumb">${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()"><span class="sw${d.sourced ? '' : ' unv'}" style="background:${colorFor(d)}"></span></span>
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)}, ${esc(d.country)} | ${esc(d.operator || d.owner || typeLabel[d.pbsa_type])} | ${nice(d.status)}</div></div>
+      <div class="p">${d.beds ? d.beds.toLocaleString('en-GB') : '–'}<small>${d.rent_from_eur ? 'from ' + eur(d.rent_from_eur) : 'beds'}</small></div>
+    </div>`).join('') + (rows.length > 400 ? `<div class="count">Showing the first 400. Filter, search or zoom in to narrow down.</div>` : '');
+  document.querySelectorAll('#list .item').forEach(el => {
+    const id = el.dataset.id;
+    el.onclick = () => select(id, true);
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id, true); } };
+    el.onmouseenter = () => markers[id] && markers[id].openTooltip();
+    el.onmouseleave = () => markers[id] && markers[id].closeTooltip();
+  });
+}
+
+function fitRows(rows) {
+  const pts = rows.map(d => [d.lat, d.lon]);
+  if (!pts.length) return;
+  const dw = drawerW();
+  if (pts.length === 1) { const z = 16; return map.flyTo(map.unproject(map.project(pts[0], z).add([dw / 2, 0]), z), z); }
+  map.flyToBounds(pts, { paddingTopLeft: [60, 60], paddingBottomRight: [60 + dw, 60], maxZoom: 15 });
+}
+
+// Fly to a scheme, leaving it centred in the part of the map the card doesn't cover. With a building outline,
+// always land at outline zoom (>= 16), even on a narrow screen where fitting the bounds would stop short.
+function flyToScheme(d) {
+  freezeList = true;
+  const dw = drawerW(), f = fpById[d.id];
+  let c = [d.lat, d.lon], z = Math.max(map.getZoom(), d.geo_precision === 'building' ? 16 : 14);
+  if (f) { const b = L.geoJSON(f).getBounds(); c = b.getCenter(); z = Math.max(16, Math.min(18, map.getBoundsZoom(b, false, L.point(80 + dw, 80)))); }
+  map.flyTo(map.unproject(map.project(c, z).add([dw / 2, 0]), z), z);
+}
+// A click on the map: nudge the map only if the scheme would end up under the card.
+function keepClear(d) {
+  const dw = drawerW(); if (!dw) return;
+  const p = map.latLngToContainerPoint([d.lat, d.lon]), w = map.getSize().x;
+  if (p.x > w - dw - 40) { freezeList = true; map.panBy([p.x - (w - dw) / 2, 0]); }
+}
+
+function select(id, fly) {
+  const changed = id !== selected || insightsFor !== null;
+  selected = id; insightsFor = null;
+  const d = ALL.find(x => x.id === id);
+  if (changed) renderDetail();
+  if (d) fly ? flyToScheme(d) : keepClear(d);
+  render();
+  if (!fly) { const el = document.querySelector('#list .item.sel'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
+}
+function closeDetail() {
+  if (!selected && insightsFor === null) return;
+  selected = null; insightsFor = null;
+  renderDetail();
+  render();
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// ---- Country insights: a profile of every included scheme in a country (filters ignored) ----
+let insightsFor = null;  // null = closed, '' = all Europe, else a country name
+const REGION = 'Europe';
+function openInsights(country) {
+  selected = null; insightsFor = country || '';
+  renderDetail();
+  render();
+  history.replaceState(null, '', '#insights' + (insightsFor ? '=' + encodeURIComponent(insightsFor) : ''));
+}
+function quantile(sorted, p) {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, sorted.length - 1);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function tally(rows, keyFn) {
+  const m = new Map();
+  rows.forEach(d => { const k = keyFn(d); if (!k) return; const t = m.get(k) || { k, n: 0, beds: 0, rents: [] }; t.n++; t.beds += d.beds || 0; if (d.rent_from_eur != null) t.rents.push(d.rent_from_eur); m.set(k, t); });
+  return [...m.values()];
+}
+// One horizontal bar per row: label, bar scaled to the largest value, figure (and a muted note).
+function bars(items, val, fmt, note, attr) {
+  const max = Math.max(1, ...items.map(val));
+  return `<div class="bars">${items.map(t => `<div class="bar${attr ? ' go' : ''}"${attr ? ' ' + attr(t) : ''}>
+    <span class="bl" title="${esc(t.k)}">${esc(t.k)}</span><span class="bt"><i style="width:${(val(t) / max * 100).toFixed(1)}%"></i></span>
+    <span class="bv">${fmt(val(t))}${note ? ` <small>${note(t)}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function renderInsights(el, wrap) {
+  const c = insightsFor;
+  const rows = ALL.filter(d => d.include && (!c || d.country === c));
+  const excluded = ALL.filter(d => !d.include && (!c || d.country === c)).length;
+  const beds = rows.reduce((s, d) => s + (d.beds || 0), 0), withBeds = rows.filter(d => d.beds);
+  const fromUnits = rows.filter(d => d.beds_from_units).length;
+  const rents = rows.map(d => d.rent_from_eur).filter(v => v != null).sort((a, b) => a - b);
+  const withRent = rows.filter(d => d.rent_from_eur != null), billsIn = withRent.filter(d => d.bills === 'yes').length;
+  const sizes = withBeds.map(d => d.beds).sort((a, b) => a - b);
+  const years = rows.map(d => parseInt(d.year)).filter(Boolean);
+  const cities = tally(rows, d => d.city).sort((a, b) => b.beds - a.beds || b.n - a.n);
+  const ops = tally(rows, d => d.operator || d.owner).sort((a, b) => b.beds - a.beds || b.n - a.n);
+  const status = ['operational', 'under_construction', 'pipeline'].map(s => tally(rows.filter(d => d.status === s), () => nice(s))[0]).filter(Boolean);
+  const types = tally(rows, d => typeLabel[d.pbsa_type] || nice(d.pbsa_type)).sort((a, b) => b.beds - a.beds || b.n - a.n);
+  const byYear = tally(rows.filter(d => parseInt(d.year) >= 2010), d => String(parseInt(d.year))).sort((a, b) => a.k - b.k);
+  const cityRent = cities.filter(t => t.rents.length >= 3).map(t => ({ ...t, med: quantile(t.rents.slice().sort((a, b) => a - b), .5) })).sort((a, b) => b.med - a.med);
+  const largest = withBeds.slice().sort((a, b) => b.beds - a.beds).slice(0, 6);
+  const countries = tally(rows, d => d.country).sort((a, b) => b.beds - a.beds || b.n - a.n);
+  const unis = new Set(rows.flatMap(d => d.universities.map(u => u.name)));
+  const nearKm = rows.map(d => Math.min(...d.universities.map(u => u.km).filter(v => v != null))).filter(Number.isFinite).sort((a, b) => a - b);
+  const sch = n => `${n} scheme${n === 1 ? '' : 's'}`, fmtB = v => v ? fmtN(v) : 'n/k';
+  const pctOf = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const opts = [...new Set(ALL.map(d => d.country))].sort();
+
+  el.innerHTML = `
+    <button class="close" title="Close (Esc)">×</button>
+    <div class="ins-head">
+      <div class="eyebrow">Country insights</div>
+      <select id="ins-c" aria-label="Country"><option value="">All ${REGION}</option>${opts.map(o => `<option${o === c ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <div class="note">Every recorded student scheme${c ? ' in ' + esc(c) : ''}, whatever the filters on the left. ${excluded ? `${excluded} excluded record${excluded > 1 ? 's' : ''} (closed, duplicate or out of scope) not counted.` : ''}</div>
+    </div>
+    <div class="body">
+    <div class="kpis">
+      <div class="kpi"><div class="v">${rows.length.toLocaleString('en-GB')}</div><div class="l">Schemes</div></div>
+      <div class="kpi hot"><div class="v">${fmtN(beds)}</div><div class="l">Student beds (${withBeds.length} with counts)</div></div>
+      <div class="kpi"><div class="v">${c ? cities.length : countries.length}</div><div class="l">${c ? 'Cities' : `Countries | ${cities.length} cities`}</div></div>
+      <div class="kpi"><div class="v">${eur(quantile(rents, .5))}</div><div class="l">Median rent from / month (${sch(rents.length)})</div></div>
+    </div>
+    <dl>
+      ${f('Rent, middle half', rents.length >= 4 ? `${eur(quantile(rents, .25))} – ${eur(quantile(rents, .75))} / month <span style="color:#666">(cheapest room per scheme)</span>` : '')}
+      ${f('Rent, full range', rents.length >= 2 ? `${eur(rents[0])} – ${eur(rents[rents.length - 1])} / month` : '')}
+      ${f('Bills', withRent.length ? `included at ${pctOf(billsIn, withRent.length)} of schemes with a rent` : '')}
+      ${f('Typical size', sizes.length ? `${Math.round(quantile(sizes, .5)).toLocaleString('en-GB')} beds (median); ${sch(sizes.filter(n => n >= 500).length)} of 500+` : '')}
+      ${f('Bed counts', rows.length ? `known for ${pctOf(withBeds.length, rows.length)} of schemes${fromUnits ? `; ${fromUnits} counted from units` : ''}` : '')}
+      ${f('Opening years', years.length ? `${Math.min(...years)} – ${Math.max(...years)} <span style="color:#666">(${years.length} dated)</span>` : '')}
+      ${f('Pipeline share', beds ? `${pctOf(rows.filter(d => d.status !== 'operational').reduce((s, d) => s + (d.beds || 0), 0), beds)} of beds not yet open` : '')}
+      ${f('Operators', ops.length ? `${ops.length.toLocaleString('en-GB')}; the top 5 run ${pctOf(ops.slice(0, 5).reduce((s, t) => s + t.beds, 0), beds)} of beds` : '')}
+      ${f('Universities', unis.size ? `${unis.size.toLocaleString('en-GB')} served${nearKm.length ? `; median ${quantile(nearKm, .5).toFixed(1)} km to the nearest` : ''}` : '')}
+      ${f('Evidence', `${pctOf(rows.filter(d => d.sourced).length, rows.length)} of schemes have a source link; ${rows.reduce((s, d) => s + d.evidence.length, 0)} rent and deal facts`)}
+    </dl>
+    ${!c && countries.length > 1 ? `<h3>Beds by country</h3>${bars(countries, t => t.beds, fmtB, t => sch(t.n), t => `data-country="${esc(t.k)}" title="Open ${esc(t.k)}"`)}` : ''}
+    <h3>Beds by status</h3>${bars(status, t => t.beds, fmtB, t => sch(t.n))}
+    <h3>Beds by type</h3>${bars(types, t => t.beds, fmtB, t => sch(t.n))}
+    <h3>Top cities by beds</h3>${bars(cities.slice(0, 10), t => t.beds, fmtB, t => sch(t.n), t => `data-city="${esc(t.k)}" title="Show ${esc(t.k)} on the map"`)}
+    ${cityRent.length ? `<h3>Median rent from, by city</h3>${bars(cityRent.slice(0, 10), t => t.med, eur, t => sch(t.rents.length))}` : ''}
+    <h3>Largest operators / owners</h3>${bars(ops.slice(0, 10), t => t.beds, fmtB, t => sch(t.n))}
+    ${byYear.length > 1 ? `<h3>Beds by opening year</h3>${bars(byYear, t => t.beds, fmtB, t => `${t.n}`)}` : ''}
+    ${largest.length ? `<h3>Largest schemes</h3>
+    <div class="list">${largest.map(d => `<div class="item" data-id="${d.id}" tabindex="0" role="button">
+      <span class="thumb">${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()"><span class="sw" style="background:${colorFor(d)}"></span></span>
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${esc(d.operator || d.owner || typeLabel[d.pbsa_type] || '')} | ${nice(d.status)}</div></div>
+      <div class="p">${d.beds.toLocaleString('en-GB')}<small>${d.rent_from_eur ? 'from ' + eur(d.rent_from_eur) : 'beds'}</small></div></div>`).join('')}</div>` : ''}
+    </div>`;
+  el.scrollTop = 0;
+  el.classList.add('show');
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelector('#ins-c').onchange = e => openInsights(e.target.value);
+  el.querySelectorAll('.bar[data-country]').forEach(b => b.onclick = () => openInsights(b.dataset.country));
+  el.querySelectorAll('.bar[data-city]').forEach(b => b.onclick = () => {
+    const pts = rows.filter(d => d.city === b.dataset.city).map(d => [d.lat, d.lon]), dw = drawerW();
+    if (pts.length === 1) map.flyTo(map.unproject(map.project(pts[0], 15).add([dw / 2, 0]), 15), 15);
+    else map.flyToBounds(pts, { paddingTopLeft: [60, 60], paddingBottomRight: [60 + dw, 60], maxZoom: 15 });
+  });
+  el.querySelectorAll('.item').forEach(it => { it.onclick = () => select(it.dataset.id, true); it.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(it.dataset.id, true); } }; });
+  // Frame the country on the map, beside the card.
+  if (rows.length) map.flyToBounds(L.latLngBounds(rows.map(d => [d.lat, d.lon])), { paddingTopLeft: [40, 40], paddingBottomRight: [40 + drawerW(), 40], maxZoom: 12 });
+}
+document.getElementById('ins').onclick = () => {
+  // Open the country picked in the filter; failing that, the one country in view; failing that, all Europe.
+  const fc = document.getElementById('f-country').value;
+  const b = map.getBounds(), inView = new Set(lastRows.filter(d => inBounds(b, d)).map(d => d.country));
+  openInsights(fc || (inView.size === 1 ? [...inView][0] : ''));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+function sourcesFor(d) {
+  const out = [], seen = new Set();
+  const add = (what, url, label) => { if (url && !seen.has(url)) { seen.add(url); out.push({ what, url, label: label || host(url) }); } };
+  add('Scheme / operator page', d.website);
+  add('Scheme facts', d.source_url, d.source_name);
+  d.evidence.forEach(e => add(`${nice(e.type)}${e.date ? ' (' + e.date + ')' : ''}`, e.source_url, e.source_name));
+  if (d.image_page) add('Photo', d.image_page, d.image_credit);
+  if (d.osm) add('Building outline', 'https://www.openstreetmap.org/' + d.osm, 'OpenStreetMap ' + d.osm);
+  return out;
+}
+
+function evLine(e) {
+  let fig = '';
+  if (e.type === 'asking_rent') {
+    const lo = e.rent_low_local, hi = e.rent_high_local;
+    const loc = lo && hi && lo !== hi ? `${e.currency} ${Math.round(lo).toLocaleString('en-GB')} – ${Math.round(hi).toLocaleString('en-GB')}` : `${e.currency} ${Math.round(lo || hi).toLocaleString('en-GB')}`;
+    const conv = e.currency !== 'EUR' || e.period === 'week';
+    fig = `${loc} / ${e.period}${conv ? ` (${eur(e.rent_low_eur || e.rent_high_eur)}${e.rent_high_eur && e.rent_low_eur && e.rent_low_eur !== e.rent_high_eur ? ' – ' + eur(e.rent_high_eur) : ''} / month)` : ''}${billsLabel[e.bills] ? ', ' + billsLabel[e.bills] : ''}`;
+  } else if (e.value_local) {
+    fig = `${e.currency} ${(e.value_local / 1e6).toFixed(1)}m${e.currency !== 'EUR' ? ` (${eur(e.value_eur)})` : ''}`;
+  }
+  return `<div class="ev"><b>${nice(e.type)}</b>${e.date ? ' | ' + esc(e.date) : ''}${fig ? ' | ' + fig : ''}
+    ${e.unit_desc ? '<br>' + esc(e.unit_desc) : ''}
+    <br>${nice(e.source_type)}: ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">${esc(e.source_name || host(e.source_url))}</a>` : esc(e.source_name) + ' <span class="tag unv">No source link</span>'}
+    <span class="tag">${esc(e.confidence)} confidence</span>
+    ${e.notes ? `<br><span style="color:#666">${esc(e.notes)}</span>` : ''}</div>`;
+}
+
+let aerialMap = null;
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const d = ALL.find(x => x.id === selected);
+  const wrap = document.querySelector('.mapwrap');
+  if (aerialMap) { aerialMap.remove(); aerialMap = null; }
+  if (!d && insightsFor !== null) return renderInsights(el, wrap);
+  if (!d) { el.classList.remove('show'); wrap.classList.remove('open'); return; }
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const src = sourcesFor(d);
+  const unis = d.universities.map(u => esc(u.name) + (u.km != null ? ` <span style="color:#666">(${u.km.toFixed(1)} km)</span>` : '')).join('<br>');
+  el.innerHTML = `
+    <button class="close" title="Close (Esc)">×</button>
+    ${d.image ? `<img class="hero" src="${esc(d.image)}" alt="${esc(d.name)}">
+      <div class="credit">Photo: ${d.image_page ? `<a href="${esc(d.image_page)}" target="_blank" rel="noopener">${esc(d.image_credit || 'source')}</a>` : esc(d.image_credit)}</div>`
+    : `<div class="hero" id="aerial"></div>
+      <div class="credit">Aerial view${d.geo_precision !== 'building' ? ': location approximate' : ''}. Imagery &copy; Esri, Maxar, Earthstar Geographics${d.footprint ? '; outline &copy; OpenStreetMap contributors' : ''}</div>`}
+    <div class="body">
+    <h2>${esc(d.name)}</h2>
+    <div class="sub">${esc(d.city)}, <a href="#" class="ctry" data-country="${esc(d.country)}" title="Country insights">${esc(d.country)}</a> | ${typeLabel[d.pbsa_type] || nice(d.pbsa_type)} | ${nice(d.status)}
+      ${d.include ? '' : ' <span class="tag ex">Excluded</span>'}${d.sourced ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
+    <dl>
+      ${f('Beds', d.beds && !d.beds_from_units ? d.beds.toLocaleString('en-GB') : '')}
+      ${f('Units', d.units ? d.units.toLocaleString('en-GB') + (d.beds_from_units ? ' <span style="color:#666">(bed count not stated; counted as beds in totals)</span>' : '') : '')}
+      ${f('Rent', d.rent_from_eur ? `${eur(d.rent_from_eur)}${d.rent_to_eur !== d.rent_from_eur ? ' – ' + eur(d.rent_to_eur) : ''} / month${billsLabel[d.bills] ? ', ' + billsLabel[d.bills] : ''} <span style="color:#666">(${esc(d.rent_date) || 'undated'})</span>` : '')}
+      ${f('Room types', esc(d.room_types.join(', ')))}
+      ${f('Universities', unis)}
+      ${f('Operator', esc(d.operator))}${f('Owner / investor', esc(d.owner))}${f('Developer', esc(d.developer))}
+      ${f(d.status === 'operational' ? 'Opened' : 'Expected', esc(d.year))}
+      ${f('Floors', d.floors ? d.floors + (d.floors_from_osm ? ' <span style="color:#666">(OpenStreetMap)</span>' : '') : '')}
+      ${f('Amenities', esc(d.amenities.join(', ')))}
+      ${f('Address', esc([d.address, d.postcode].filter(Boolean).join(', ')))}
+      ${f('Location', esc(precLabel[d.geo_precision] || d.geo_precision) + (d.footprint ? '; building outline matched' : ''))}
+      ${f('Also known as', esc(d.aka.join(', ')))}
+      ${f('Website', d.website ? `<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(host(d.website))}</a>` : '')}
+      ${f('Notes', esc(d.notes))}${f('Confidence', esc(d.confidence))}${f('Scheme ID', d.id)}
+    </dl>
+    <h3>Rent and deal evidence (${d.evidence.length})</h3>
+    ${d.evidence.length ? d.evidence.map(evLine).join('') : '<div class="ev" style="color:#666">No rent or deal evidence yet.</div>'}
+    <h3>Sources</h3>
+    ${src.length ? src.map(x => `<div class="ev">${esc(x.what)}: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></div>`).join('') : '<div class="ev" style="color:#666">No source links yet.</div>'}
+    </div>`;
+  el.scrollTop = 0;
+  el.classList.add('show');
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelectorAll('[data-country]').forEach(a => a.onclick = e => { e.preventDefault(); openInsights(a.dataset.country); });
+  if (d.image) return;
+  aerialMap = L.map('aerial', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
+    doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([d.lat, d.lon], d.geo_precision === 'building' ? 17 : 15);
+  L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(aerialMap);
+  const fp = fpById[d.id];
+  if (fp) {
+    const g = L.geoJSON(fp, { style: { color: '#f97316', weight: 3, fill: false } }).addTo(aerialMap);
+    aerialMap.fitBounds(g.getBounds(), { maxZoom: 18, padding: [30, 30] });
+  } else if (d.geo_precision === 'building') {
+    L.circleMarker([d.lat, d.lon], { radius: 9, color: '#fff', weight: 2, fill: false }).addTo(aerialMap);
+  }
+}
+
+function downloadCsv() {
+  const cols = ['id','name','aka','address','postcode','city','country','lat','lon','geo_precision','operator','owner','developer','pbsa_type','status','year','beds','units','floors','room_types','universities','rent_from_eur','rent_to_eur','rent_date','bills','include','confidence','website','source_url','osm','notes'];
+  const q = v => { const s = Array.isArray(v) ? v.map(x => x && x.name ? x.name + (x.km != null ? ` (${x.km} km)` : '') : x).join('; ') : String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [cols.join(','), ...filtered().map(d => cols.map(c => q(d[c])).join(','))].join('\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'europe_pbsa_schemes.csv' });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+['q','f-status','f-beds','f-type','f-sort','f-excl'].forEach(id => document.getElementById(id).addEventListener('input', () => render()));
+document.getElementById('f-country').addEventListener('input', () => { document.getElementById('f-city').value = ''; render(); fitRows(filtered()); });
+document.getElementById('f-city').addEventListener('input', () => { render(); fitRows(filtered()); });
+document.getElementById('f-operator').addEventListener('input', () => { render(); fitRows(filtered()); });
+document.querySelectorAll('#colour button').forEach(b => b.onclick = () => {
+  colourBy = b.dataset.c; document.querySelectorAll('#colour button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+document.getElementById('f-view').addEventListener('input', () => renderList(true));
+document.getElementById('dl').onclick = downloadCsv;
+render();
+// Shareable links: #<scheme id> opens that scheme's card, #insights or #insights=<country> a country profile.
+const linked = decodeURIComponent(location.hash.slice(1));
+if (/^insights/.test(linked)) openInsights(linked.split('=')[1] || '');
+else if (linked && ALL.some(d => d.id === linked)) select(linked, true);
+</script>
+</body>
+</html>
