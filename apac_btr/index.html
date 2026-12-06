@@ -35,14 +35,15 @@
   header h1 { margin:0; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--orange); }
   header .meta { margin-left:auto; font-size:.75rem; color:var(--muted); font-style:italic; }
   aside { overflow-y:auto; padding:24px 24px 48px; background:#fff; border-right:1px solid var(--line); }
+  .mapwrap { position:relative; min-height:0; overflow:hidden; }
   #map { height:100%; background:#f3f3f3; }
 
   .lead { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:4px; line-height:1.4; color:var(--ink); border-left:3px solid var(--orange); padding-left:16px; margin:0 0 20px; }
-  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:22px; }
-  .kpi { border:2px solid var(--ink); padding:10px 12px; background:#fff; }
-  .kpi .v { font-size:1.7rem; font-weight:900; line-height:1.1; color:var(--ink); }
-  .kpi .l { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
-  .kpi.hot { background:var(--orange); box-shadow:5px 5px 0 var(--ink); }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px; }
+  .kpi { border:2px solid var(--ink); padding:6px 10px; background:#fff; }
+  .kpi .v { font-size:1.2rem; font-weight:900; line-height:1.15; color:var(--ink); }
+  .kpi .l { font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:1px; }
+  .kpi.hot { background:var(--orange); box-shadow:4px 4px 0 var(--ink); }
   .kpi.hot .v, .kpi.hot .l { color:#fff; }
 
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
@@ -74,9 +75,33 @@
   .item .p small { display:block; font-size:.7rem; font-weight:400; color:var(--muted); }
   .count { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:6px 0 10px; }
 
-  .detail { position:relative; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); margin:0 6px 26px 0; display:none; background:#fff; }
-  .detail.show { display:block; }
-  .detail .hero { width:100%; height:200px; background:var(--soft); border-bottom:3px solid var(--ink); }
+  .item:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .empty { font-size:.85rem; color:var(--muted); border:2px dashed var(--grey); padding:14px; line-height:1.5; }
+
+  /* Scheme card: slides in over the right of the map */
+  .detail { position:absolute; top:0; right:0; bottom:0; width:min(460px, 92%); z-index:1001; background:#fff; border-left:3px solid var(--ink); box-shadow:-10px 0 28px rgba(0,0,0,.14); overflow-y:auto; overscroll-behavior:contain;
+    transform:translateX(calc(100% + 40px)); visibility:hidden; transition:transform .28s ease, visibility 0s linear .28s; }
+  .detail.show { transform:none; visibility:visible; transition:transform .28s ease; }
+  .detail .hero { width:100%; height:260px; background:var(--soft); border-bottom:3px solid var(--ink); }
+  /* Country insights (same card) */
+  .ins-head { padding:18px 16px 14px; border-bottom:3px solid var(--ink); background:var(--soft); }
+  .ins-head .eyebrow { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; color:var(--orange); margin-bottom:6px; }
+  .ins-head select { font:inherit; font-size:1.3rem; font-weight:900; color:var(--ink); border:2px solid var(--ink); background:#fff; padding:4px 8px; max-width:calc(100% - 44px); border-radius:0; }
+  .ins-head .note { font-size:.75rem; color:var(--muted); margin-top:8px; font-style:italic; }
+  .detail .kpis { margin:0 0 14px; }
+  .bars { display:grid; gap:4px; font-size:.8rem; margin:0 0 6px; }
+  .bar { display:grid; grid-template-columns:minmax(0, 132px) 1fr auto; gap:8px; align-items:center; }
+  .bar .bl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .bt { height:10px; background:var(--soft); }
+  .bar .bt i { display:block; height:100%; background:var(--orange); }
+  .bar .bv { font-weight:700; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+  .bar .bv small { font-weight:400; color:var(--muted); }
+  .bar.go { cursor:pointer; }
+  .bar.go:hover .bl { color:#c2410c; text-decoration:underline; }
+  .detail .list { gap:6px; }
+  a.ctry { color:inherit; text-decoration:underline; text-decoration-color:var(--orange); }
+  .mapwrap .leaflet-right { transition:right .28s ease; }
+  .mapwrap.open .leaflet-right { right:min(460px, 92%); }
   .detail .credit { font-size:.68rem; color:var(--muted); padding:4px 16px 0; font-style:italic; }
   .detail .body { padding:12px 16px 16px; }
   .detail h2 { font-size:1.4rem; font-weight:900; margin:0 0 2px; color:var(--ink); line-height:1.15; padding-right:36px; }
@@ -90,7 +115,7 @@
   .tag { display:inline-block; font-size:.68rem; padding:0 6px; border:1px solid var(--grey); margin-left:4px; text-transform:uppercase; letter-spacing:.5px; }
   .tag.unv { border-color:var(--orange); color:#c2410c; background:#fff7ed; }
   .tag.ex { border-color:#000; background:#000; color:#fff; }
-  .close { position:absolute; right:10px; top:10px; width:30px; height:30px; border:2px solid var(--ink); background:#fff; font-size:18px; cursor:pointer; line-height:1; z-index:500; }
+  .close { position:sticky; top:10px; float:right; margin:10px 10px -44px 0; width:34px; height:34px; border:2px solid var(--ink); background:#fff; font-size:20px; cursor:pointer; line-height:1; z-index:1000; box-shadow:3px 3px 0 var(--ink); }
   .close:hover { background:var(--yellow); }
   a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
   a:hover { color:var(--orange); }
@@ -106,8 +131,11 @@
   @media (max-width: 900px) {
     .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
     header .meta { display:none; }
-    #map { grid-row:2; height:55vh; }
+    .mapwrap { grid-row:2; height:55vh; }
     aside { grid-row:3; overflow:visible; border-right:0; }
+    .detail { position:fixed; top:auto; left:0; width:100%; max-height:80vh; z-index:1200; border-left:0; border-top:3px solid var(--ink); transform:translateY(calc(100% + 40px)); }
+    .detail .hero { height:200px; }
+    .mapwrap.open .leaflet-right { right:0; }
   }
   @media (max-width: 600px) {
     header { gap:10px; padding:0 14px; }
@@ -115,7 +143,7 @@
     header h1 { font-size:.62rem; line-height:1.2; flex:1 1 0; min-width:0; text-align:right; }
     aside { padding:16px 14px 40px; }
     .lead { font-size:.78rem; letter-spacing:2px; }
-    .kpi .v { font-size:1.25rem; }
+    .kpi .v { font-size:1.1rem; }
     .legend { font-size:.68rem; line-height:1.45; padding:6px 8px; box-shadow:3px 3px 0 var(--ink); }
     .detail dl { grid-template-columns:90px 1fr; }
   }
@@ -174,14 +202,6 @@
   <aside>
     <p class="lead">Asia-Pacific's build to rent, institutional rental and co-living schemes, building by building</p>
     <div class="meta" id="meta"></div>
-    <div class="kpis">
-      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes shown</div></div>
-      <div class="kpi"><div class="v" id="k-u">–</div><div class="l" id="k-u-l">Rental homes</div></div>
-      <div class="kpi"><div class="v" id="k-c">–</div><div class="l" id="k-c-l">Countries</div></div>
-      <div class="kpi hot"><div class="v" id="k-r">–</div><div class="l" id="k-r-l">Median asking rent</div></div>
-    </div>
-
-    <div class="detail" id="detail"></div>
 
     <div class="filters">
       <input class="full" type="search" id="q" placeholder="Search scheme, city, operator, investor, developer">
@@ -189,14 +209,24 @@
       <select id="f-type"><option value="">All types</option><option value="multifamily">Multifamily</option><option value="co_living">Co-living</option><option value="mixed">Mixed-use / part BTR</option></select>
       <select id="f-status"><option value="">All statuses</option><option value="operational">Operational</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
       <select id="f-sort"><option value="units">Sort: most homes</option><option value="rent">Sort: asking rent</option><option value="year">Sort: newest</option><option value="name">Sort: name</option></select>
-      <select class="full" id="city-jump" aria-label="Jump to city"></select>
+      <select id="city-jump" aria-label="Jump to city"></select>
+      <button class="pill" id="ins" title="Profile of a country: schemes, homes, rents, operators, pipeline">Country insights</button>
     </div>
     <div class="row">
       <div class="toggle" id="colour"><button data-c="status" class="on">Status</button><button data-c="type">Type</button><button data-c="rent">Rent</button></div>
       <label class="chk" title="Schemes that are wholly intermediate, cost or affordable rent"><input type="checkbox" id="f-excl"> Show excluded</label>
       <button class="pill" id="dl">Download CSV</button>
     </div>
-    <div class="count" id="count"></div>
+    <div class="row">
+      <div class="count" id="count"></div>
+      <label class="chk" title="List and count only the schemes in the current map view"><input type="checkbox" id="f-view" checked> Map view only</label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes</div></div>
+      <div class="kpi"><div class="v" id="k-u">–</div><div class="l" id="k-u-l">Rental homes</div></div>
+      <div class="kpi"><div class="v" id="k-c">–</div><div class="l" id="k-c-l">Countries</div></div>
+      <div class="kpi hot"><div class="v" id="k-r">–</div><div class="l" id="k-r-l">Median asking rent</div></div>
+    </div>
     <div class="list" id="list"></div>
     <p class="about">
       <b>What's included:</b> purpose-built or wholly institutional rental schemes completed since 2010 (BTR, J-REIT rental buildings, Chinese long-term rental apartments), under construction or in the pipeline, plus co-living for working adults. It doesn't include student housing, senior living, serviced apartments, legacy rental portfolios or social housing.<br><br>
@@ -204,7 +234,10 @@
       Compiled from operator and investor reports, trade press, planning records and listings. A dashed marker means no source link yet. Zoom in to see building outlines, which come from &copy; OpenStreetMap contributors (ODbL). Location precision is shown in each scheme's detail. Currency conversion: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>.
     </p>
   </aside>
-  <div id="map"></div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="detail" id="detail" role="dialog" aria-label="Scheme details"></div>
+  </div>
 </div>
 
 <script>
@@ -352,6 +385,11 @@ function drawFootprints() {
   if (!map.hasLayer(fpLayer)) fpLayer.addTo(map);
 }
 map.on('zoomend moveend', () => { drawFootprints(); styleMarkers(); });
+// The list and figures follow the map view. A fly-to started by clicking a list item doesn't re-filter the
+// list (it would collapse to the one building); the next pan or zoom by the user does.
+let freezeList = false;
+map.on('moveend', () => { if (freezeList) { freezeList = false; return; } renderList(); });
+['mousedown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { freezeList = false; }, { passive: true }));
 
 function styleMarkers() {
   const z = map.getZoom();
@@ -367,8 +405,13 @@ function styleMarkers() {
   });
 }
 
+let lastRows = [], listKey = '';
+const inBounds = (b, d) => [0, 360, -360].some(o => b.contains([d.lat, d.lon + o]));
+const drawerW = () => window.innerWidth > 900 ? document.getElementById('detail').offsetWidth : 0;
+
 function render() {
   const rows = filtered();
+  lastRows = rows;
   shownIds = new Set(rows.map(d => d.id));
   ALL.forEach(d => {
     const m = markers[d.id] ||= L.circleMarker([d.lat, d.lon], { fillOpacity: 1 }).on('click', () => select(d.id)).bindTooltip(tip(d), { direction: 'top', offset: [0, -8] });
@@ -379,47 +422,194 @@ function render() {
   drawFootprints();
   if (selected && markers[selected] && shownIds.has(selected)) markers[selected].bringToFront();
 
+  cityPts = {};
+  rows.forEach(d => (cityPts[`${d.city}, ${d.country_iso2}`] ||= []).push([d.lat, d.lon]));
+  document.getElementById('city-jump').innerHTML = `<option value="">Jump to city (${Object.keys(cityPts).length})</option><option value="__all">Asia-Pacific view</option>` +
+    Object.keys(cityPts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${cityPts[c].length})</option>`).join('');
+  drawLegend();
+  renderList(true);
+}
+
+// List and headline figures: the filtered schemes, narrowed to the map view unless "Map view only" is off.
+function renderList(force) {
+  const view = document.getElementById('f-view').checked, b = map.getBounds();
+  const rows = view ? lastRows.filter(d => inBounds(b, d)) : lastRows;
+  const key = rows.map(d => d.id).join('|') + '#' + selected;
+  if (!force && key === listKey) return;
+  listKey = key;
+
   const inc = rows.filter(d => d.include);
   const units = inc.reduce((s, d) => s + (d.units || 0), 0), withUnits = inc.filter(d => d.units).length;
   const rents = inc.map(d => d.rent_mid_eur).filter(v => v != null).sort((a, b) => a - b);
   const med = rents.length ? (rents.length % 2 ? rents[(rents.length - 1) / 2] : (rents[rents.length / 2 - 1] + rents[rents.length / 2]) / 2) : null;
   document.getElementById('k-n').textContent = rows.length.toLocaleString('en-GB');
   document.getElementById('k-u').textContent = fmtN(units);
-  document.getElementById('k-u-l').textContent = `Rental homes (${withUnits} schemes with counts)`;
+  document.getElementById('k-u-l').textContent = `Rental homes (${withUnits} with counts)`;
   const countries = new Set(rows.map(d => d.country)), cities = new Set(rows.map(d => d.city));
   document.getElementById('k-c').textContent = countries.size === 1 ? cities.size : countries.size;
   document.getElementById('k-c-l').textContent = countries.size === 1 ? `Cities in ${[...countries][0]}` : `Countries | ${cities.size} cities`;
   document.getElementById('k-r').textContent = med ? eur(med) : '–';
-  document.getElementById('k-r-l').textContent = `Median asking rent / month (${rents.length} schemes)`;
+  document.getElementById('k-r-l').textContent = `Median rent / month (${rents.length} schemes)`;
 
-  document.getElementById('count').textContent = `${rows.length} of ${ALL.filter(d => d.include).length} schemes${document.getElementById('f-excl').checked ? ' (incl. excluded)' : ''}`;
-  document.getElementById('list').innerHTML = rows.slice(0, 400).map(d => `
-    <div class="item${d.id === selected ? ' sel' : ''}${d.include ? '' : ' excl'}" data-id="${d.id}">
+  const excl = document.getElementById('f-excl').checked ? ' (incl. excluded)' : '';
+  document.getElementById('count').textContent = view
+    ? `${rows.length} of ${lastRows.length} schemes in view${excl}`
+    : `${rows.length} of ${ALL.filter(d => d.include).length} schemes${excl}`;
+  document.getElementById('list').innerHTML = (rows.length ? '' : `<div class="empty">${lastRows.length
+      ? 'No schemes in this part of the map. Zoom out, jump to a city, or untick "Map view only".'
+      : 'No schemes match these filters.'}</div>`) +
+    rows.slice(0, 400).map(d => `
+    <div class="item${d.id === selected ? ' sel' : ''}${d.include ? '' : ' excl'}" data-id="${d.id}" tabindex="0" role="button">
       <span class="thumb">${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()"><span class="sw${d.sourced ? '' : ' unv'}" style="background:${colorFor(d)}"></span></span>
       <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)}, ${esc(d.country)} | ${esc(d.operator || d.owner || nice(d.btr_type))} | ${nice(d.status)}</div></div>
       <div class="p">${d.units ? d.units.toLocaleString('en-GB') : '–'}<small>${d.rent_mid_eur ? eur(d.rent_mid_eur) + ' / mo' : 'homes'}</small></div>
     </div>`).join('') + (rows.length > 400 ? `<div class="count">Showing the first 400. Filter or search to narrow down.</div>` : '');
-  document.querySelectorAll('.item').forEach(el => el.onclick = () => select(el.dataset.id, true));
+  document.querySelectorAll('.item').forEach(el => {
+    const id = el.dataset.id;
+    el.onclick = () => select(id, true);
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id, true); } };
+    el.onmouseenter = () => markers[id] && markers[id].openTooltip();
+    el.onmouseleave = () => markers[id] && markers[id].closeTooltip();
+  });
+}
 
-  cityPts = {};
-  rows.forEach(d => (cityPts[`${d.city}, ${d.country_iso2}`] ||= []).push([d.lat, d.lon]));
-  document.getElementById('city-jump').innerHTML = `<option value="">Jump to city (${Object.keys(cityPts).length})</option><option value="__all">Asia-Pacific view</option>` +
-    Object.keys(cityPts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${cityPts[c].length})</option>`).join('');
-  drawLegend();
-  renderDetail();
+// Fly to a scheme, leaving it centred in the part of the map the card doesn't cover.
+function flyToScheme(d) {
+  freezeList = true;
+  const dw = drawerW(), f = fpById[d.id];
+  if (f) return map.flyToBounds(L.geoJSON(f).getBounds(), { maxZoom: 17, paddingTopLeft: [80, 80], paddingBottomRight: [80 + dw, 80] });
+  const z = Math.max(map.getZoom(), d.geo_precision === 'building' ? 16 : 14);
+  map.flyTo(map.unproject(map.project([d.lat, d.lon], z).add([dw / 2, 0]), z), z);
+}
+// A click on the map: nudge the map only if the scheme would end up under the card.
+function keepClear(d) {
+  const dw = drawerW(); if (!dw) return;
+  const p = map.latLngToContainerPoint([d.lat, d.lon]), w = map.getSize().x;
+  if (p.x > w - dw - 40) { freezeList = true; map.panBy([p.x - (w - dw) / 2, 0]); }
 }
 
 function select(id, fly) {
-  selected = id;
+  const changed = id !== selected || insightsFor !== null;
+  selected = id; insightsFor = null;
   const d = ALL.find(x => x.id === id);
-  if (fly && d) {
-    const f = fpById[id];
-    if (f) map.flyToBounds(L.geoJSON(f).getBounds(), { maxZoom: 18, padding: [120, 120] });
-    else map.flyTo([d.lat, d.lon], Math.max(map.getZoom(), d.geo_precision === 'building' ? 16 : 14));
-  }
+  if (changed) renderDetail();
+  if (d) fly ? flyToScheme(d) : keepClear(d);
   render();
-  document.querySelector('aside').scrollTo({ top: 0, behavior: 'smooth' });
+  if (!fly) { const el = document.querySelector('.item.sel'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
 }
+function closeDetail() {
+  if (!selected && insightsFor === null) return;
+  selected = null; insightsFor = null;
+  renderDetail();
+  render();
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// ---- Country insights: a profile of every recorded market-rent scheme in a country (filters ignored) ----
+let insightsFor = null;  // null = closed, '' = the whole region, else a country name
+const REGION = 'Asia-Pacific';
+function openInsights(country) {
+  selected = null; insightsFor = country || '';
+  renderDetail();
+  render();
+  history.replaceState(null, '', '#insights' + (insightsFor ? '=' + encodeURIComponent(insightsFor) : ''));
+}
+function quantile(sorted, p) {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, sorted.length - 1);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function tally(rows, keyFn) {
+  const m = new Map();
+  rows.forEach(d => { const k = keyFn(d); if (!k) return; const t = m.get(k) || { k, n: 0, units: 0, rents: [] }; t.n++; t.units += d.units || 0; if (d.rent_mid_eur != null) t.rents.push(d.rent_mid_eur); m.set(k, t); });
+  return [...m.values()];
+}
+// One horizontal bar per row: label, bar scaled to the largest value, figure (and a muted note).
+function bars(items, val, fmt, note, attr) {
+  const max = Math.max(1, ...items.map(val));
+  return `<div class="bars">${items.map(t => `<div class="bar${attr ? ' go' : ''}"${attr ? ' ' + attr(t) : ''}>
+    <span class="bl" title="${esc(t.k)}">${esc(t.k)}</span><span class="bt"><i style="width:${(val(t) / max * 100).toFixed(1)}%"></i></span>
+    <span class="bv">${fmt(val(t))}${note ? ` <small>${note(t)}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function renderInsights(el, wrap) {
+  const c = insightsFor;
+  const rows = ALL.filter(d => d.include && (!c || d.country === c));
+  const excluded = ALL.filter(d => !d.include && (!c || d.country === c)).length;
+  const units = rows.reduce((s, d) => s + (d.units || 0), 0), withUnits = rows.filter(d => d.units);
+  const rents = rows.map(d => d.rent_mid_eur).filter(v => v != null).sort((a, b) => a - b);
+  const sizes = withUnits.map(d => d.units).sort((a, b) => a - b);
+  const years = rows.map(d => parseInt(d.year)).filter(Boolean);
+  const cities = tally(rows, d => d.city).sort((a, b) => b.units - a.units || b.n - a.n);
+  const ops = tally(rows, d => d.operator || d.owner).sort((a, b) => b.units - a.units || b.n - a.n);
+  const status = ['operational', 'under_construction', 'pipeline'].map(s => tally(rows.filter(d => d.status === s), () => nice(s))[0]).filter(Boolean);
+  const types = tally(rows, d => typeLabel[d.btr_type] || nice(d.btr_type)).sort((a, b) => b.units - a.units);
+  const byYear = tally(rows.filter(d => parseInt(d.year) >= 2010), d => String(parseInt(d.year))).sort((a, b) => a.k - b.k);
+  const cityRent = cities.filter(t => t.rents.length >= 3).map(t => ({ ...t, med: quantile(t.rents.sort((a, b) => a - b), .5) })).sort((a, b) => b.med - a.med);
+  const largest = withUnits.slice().sort((a, b) => b.units - a.units).slice(0, 6);
+  const countries = tally(rows, d => d.country).sort((a, b) => b.units - a.units);
+  const sch = n => `${n} scheme${n === 1 ? '' : 's'}`, fmtU = v => v ? fmtN(v) : 'n/k';
+  const pctOf = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const opts = [...new Set(ALL.map(d => d.country))].sort();
+
+  el.innerHTML = `
+    <button class="close" title="Close (Esc)">×</button>
+    <div class="ins-head">
+      <div class="eyebrow">Country insights</div>
+      <select id="ins-c" aria-label="Country"><option value="">All ${REGION}</option>${opts.map(o => `<option${o === c ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <div class="note">Every recorded market-rent scheme${c ? ' in ' + esc(c) : ''}, whatever the filters on the left. ${excluded ? `${excluded} wholly intermediate scheme${excluded > 1 ? 's' : ''} not counted.` : ''}</div>
+    </div>
+    <div class="body">
+    <div class="kpis">
+      <div class="kpi"><div class="v">${rows.length.toLocaleString('en-GB')}</div><div class="l">Schemes</div></div>
+      <div class="kpi"><div class="v">${fmtN(units)}</div><div class="l">Rental homes (${withUnits.length} with counts)</div></div>
+      <div class="kpi"><div class="v">${c ? cities.length : countries.length}</div><div class="l">${c ? 'Cities' : `Countries | ${cities.length} cities`}</div></div>
+      <div class="kpi hot"><div class="v">${eur(quantile(rents, .5))}</div><div class="l">Median rent / month (${rents.length} schemes)</div></div>
+    </div>
+    <dl>
+      ${f('Rent, middle half', rents.length >= 4 ? `${eur(quantile(rents, .25))} – ${eur(quantile(rents, .75))} / month` : '')}
+      ${f('Rent, full range', rents.length >= 2 ? `${eur(rents[0])} – ${eur(rents[rents.length - 1])} / month` : '')}
+      ${f('Typical size', sizes.length ? `${Math.round(quantile(sizes, .5)).toLocaleString('en-GB')} homes (median); ${sizes.filter(n => n >= 500).length} schemes of 500+` : '')}
+      ${f('Opening years', years.length ? `${Math.min(...years)} – ${Math.max(...years)}` : '')}
+      ${f('Pipeline share', units ? `${pctOf(rows.filter(d => d.status !== 'operational').reduce((s, d) => s + (d.units || 0), 0), units)} of homes not yet open` : '')}
+      ${f('Operators', `${ops.length.toLocaleString('en-GB')}; the top 5 run ${pctOf(ops.slice(0, 5).reduce((s, t) => s + t.units, 0), units)} of homes`)}
+      ${f('Evidence', `${pctOf(rows.filter(d => d.sourced).length, rows.length)} of schemes have a source link; ${rows.reduce((s, d) => s + d.evidence.length, 0)} rent and deal facts`)}
+    </dl>
+    ${!c && countries.length > 1 ? `<h3>Homes by country</h3>${bars(countries, t => t.units, fmtU, t => sch(t.n), t => `data-country="${esc(t.k)}" title="Open ${esc(t.k)}"`)}` : ''}
+    <h3>Homes by status</h3>${bars(status, t => t.units, fmtU, t => sch(t.n))}
+    <h3>Homes by type</h3>${bars(types, t => t.units, fmtU, t => sch(t.n))}
+    <h3>Top cities by homes</h3>${bars(cities.slice(0, 10), t => t.units, fmtU, t => sch(t.n), t => `data-city="${esc(t.k)}" title="Show ${esc(t.k)} on the map"`)}
+    ${cityRent.length ? `<h3>Median rent by city</h3>${bars(cityRent.slice(0, 10), t => t.med, eur, t => `${t.rents.length} schemes`)}` : ''}
+    <h3>Largest operators / owners</h3>${bars(ops.slice(0, 10), t => t.units, fmtU, t => sch(t.n))}
+    ${byYear.length > 1 ? `<h3>Homes by opening year</h3>${bars(byYear, t => t.units, fmtU, t => `${t.n}`)}` : ''}
+    <h3>Largest schemes</h3>
+    <div class="list">${largest.map(d => `<div class="item" data-id="${d.id}" tabindex="0" role="button">
+      <span class="thumb">${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()"><span class="sw" style="background:${colorFor(d)}"></span></span>
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${esc(d.operator || d.owner || '')} | ${nice(d.status)}</div></div>
+      <div class="p">${d.units.toLocaleString('en-GB')}<small>${d.rent_mid_eur ? eur(d.rent_mid_eur) + ' / mo' : 'homes'}</small></div></div>`).join('')}</div>
+    </div>`;
+  el.scrollTop = 0;
+  el.classList.add('show');
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelector('#ins-c').onchange = e => openInsights(e.target.value);
+  el.querySelectorAll('.bar[data-country]').forEach(b => b.onclick = () => openInsights(b.dataset.country));
+  el.querySelectorAll('.bar[data-city]').forEach(b => b.onclick = () => {
+    const pts = rows.filter(d => d.city === b.dataset.city).map(d => [d.lat, d.lon]);
+    pts.length === 1 ? map.flyTo(pts[0], 15) : map.flyToBounds(pts, { paddingTopLeft: [60, 60], paddingBottomRight: [60 + drawerW(), 60], maxZoom: 15 });
+  });
+  el.querySelectorAll('.item').forEach(it => { it.onclick = () => select(it.dataset.id, true); it.onkeydown = e => { if (e.key === 'Enter') select(it.dataset.id, true); }; });
+  // Frame the country on the map, beside the card.
+  if (rows.length) map.flyToBounds(L.latLngBounds(rows.map(d => [d.lat, d.lon])), { paddingTopLeft: [40, 40], paddingBottomRight: [40 + drawerW(), 40], maxZoom: 12 });
+}
+document.getElementById('ins').onclick = () => {
+  // Open the country picked in the filter; failing that, the one country in view; failing that, the region.
+  const fc = document.getElementById('f-country').value;
+  const b = map.getBounds(), inView = new Set(lastRows.filter(d => inBounds(b, d)).map(d => d.country));
+  openInsights(fc || (inView.size === 1 ? [...inView][0] : ''));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
 
 function sourcesFor(d) {
   const out = [], seen = new Set();
@@ -453,7 +643,9 @@ let aerialMap = null;
 function renderDetail() {
   const el = document.getElementById('detail');
   const d = ALL.find(x => x.id === selected);
-  if (!d) { el.classList.remove('show'); return; }
+  const wrap = document.querySelector('.mapwrap');
+  if (!d && insightsFor !== null) return renderInsights(el, wrap);
+  if (!d) { el.classList.remove('show'); wrap.classList.remove('open'); return; }
   const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const src = sourcesFor(d);
   el.innerHTML = `
@@ -462,7 +654,7 @@ function renderDetail() {
     <div class="credit">Aerial view${d.geo_precision !== 'building' ? ': location approximate' : ''}. Imagery &copy; Esri, Maxar, Earthstar Geographics${d.footprint ? '; outline &copy; OpenStreetMap contributors' : ''}</div>
     <div class="body">
     <h2>${esc(d.name)}</h2>
-    <div class="sub">${esc(d.city)}, ${esc(d.country)} | ${typeLabel[d.btr_type] || nice(d.btr_type)} | ${nice(d.status)}
+    <div class="sub">${esc(d.city)}, <a href="#" class="ctry" data-country="${esc(d.country)}" title="Country insights">${esc(d.country)}</a> | ${typeLabel[d.btr_type] || nice(d.btr_type)} | ${nice(d.status)}
       ${d.include ? '' : ' <span class="tag ex">Excluded</span>'}${d.sourced ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
     <dl>
       ${f('Homes', d.units ? d.units.toLocaleString('en-GB') : '')}
@@ -482,8 +674,11 @@ function renderDetail() {
     <h3>Sources</h3>
     ${src.length ? src.map(x => `<div class="ev">${esc(x.what)}: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></div>`).join('') : '<div class="ev" style="color:#666">No source links yet.</div>'}
     </div>`;
+  el.scrollTop = 0;
   el.classList.add('show');
-  el.querySelector('.close').onclick = () => { selected = null; render(); };
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelectorAll('[data-country]').forEach(a => a.onclick = e => { e.preventDefault(); openInsights(a.dataset.country); });
   if (aerialMap) { aerialMap.remove(); aerialMap = null; }
   aerialMap = L.map('aerial', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
     doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([d.lat, d.lon], d.geo_precision === 'building' ? 17 : 15);
@@ -506,6 +701,7 @@ function downloadCsv() {
 }
 
 ['q','f-country','f-type','f-status','f-sort','f-excl'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.getElementById('f-view').addEventListener('input', () => renderList(true));
 document.querySelectorAll('#colour button').forEach(b => b.onclick = () => {
   colourBy = b.dataset.c; document.querySelectorAll('#colour button').forEach(x => x.classList.toggle('on', x === b)); render();
 });
@@ -519,6 +715,10 @@ document.getElementById('city-jump').onchange = e => {
 const ALL_BOUNDS = L.latLngBounds(ALL.filter(d => d.include).map(d => [d.lat, d.lon]));
 map.fitBounds(ALL_BOUNDS, { padding: [30, 30] });
 render();
+// Shareable links: #<scheme id> opens that scheme's card, #insights or #insights=<country> a country profile.
+const linked = decodeURIComponent(location.hash.slice(1));
+if (/^insights/.test(linked)) openInsights(linked.split('=')[1] || '');
+else if (linked && ALL.some(d => d.id === linked)) select(linked, true);
 </script>
 </body>
 </html>

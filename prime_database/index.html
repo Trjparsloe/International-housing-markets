@@ -35,14 +35,15 @@
   header h1 { margin:0; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--orange); }
   header .meta { margin-left:auto; font-size:.75rem; color:var(--muted); font-style:italic; }
   aside { overflow-y:auto; padding:24px 24px 48px; background:#fff; border-right:1px solid var(--line); }
+  .mapwrap { position:relative; min-height:0; overflow:hidden; }
   #map { height:100%; background:#f3f3f3; }
 
   .lead { font-size:.95rem; font-weight:700; text-transform:uppercase; letter-spacing:4px; line-height:1.4; color:var(--ink); border-left:3px solid var(--orange); padding-left:16px; margin:0 0 20px; }
-  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:22px; }
-  .kpi { border:2px solid var(--ink); padding:10px 12px; background:#fff; }
-  .kpi .v { font-size:1.7rem; font-weight:900; line-height:1.1; color:var(--ink); }
-  .kpi .l { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
-  .kpi.hot { background:var(--orange); box-shadow:5px 5px 0 var(--ink); }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px; }
+  .kpi { border:2px solid var(--ink); padding:6px 10px; background:#fff; }
+  .kpi .v { font-size:1.2rem; font-weight:900; line-height:1.15; color:var(--ink); }
+  .kpi .l { font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:1px; }
+  .kpi.hot { background:var(--orange); box-shadow:4px 4px 0 var(--ink); }
   .kpi.hot .v, .kpi.hot .l { color:#fff; }
 
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
@@ -74,9 +75,33 @@
   .item .p small { display:block; font-size:.7rem; font-weight:400; color:var(--muted); }
   .count { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:6px 0 10px; }
 
-  .detail { position:relative; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); margin:0 6px 26px 0; display:none; background:#fff; }
-  .detail.show { display:block; }
-  .detail .hero { width:100%; height:200px; background:var(--soft) center/cover no-repeat; border-bottom:3px solid var(--ink); }
+  .item:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .empty { font-size:.85rem; color:var(--muted); border:2px dashed var(--grey); padding:14px; line-height:1.5; }
+
+  /* Scheme card: slides in over the right of the map */
+  .detail { position:absolute; top:0; right:0; bottom:0; width:min(460px, 92%); z-index:1001; background:#fff; border-left:3px solid var(--ink); box-shadow:-10px 0 28px rgba(0,0,0,.14); overflow-y:auto; overscroll-behavior:contain;
+    transform:translateX(calc(100% + 40px)); visibility:hidden; transition:transform .28s ease, visibility 0s linear .28s; }
+  .detail.show { transform:none; visibility:visible; transition:transform .28s ease; }
+  .detail .hero { width:100%; height:260px; background:var(--soft) center/cover no-repeat; border-bottom:3px solid var(--ink); }
+  /* Country insights (same card) */
+  .ins-head { padding:18px 16px 14px; border-bottom:3px solid var(--ink); background:var(--soft); }
+  .ins-head .eyebrow { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:3px; color:var(--orange); margin-bottom:6px; }
+  .ins-head select { font:inherit; font-size:1.3rem; font-weight:900; color:var(--ink); border:2px solid var(--ink); background:#fff; padding:4px 8px; max-width:calc(100% - 44px); border-radius:0; }
+  .ins-head .note { font-size:.75rem; color:var(--muted); margin-top:8px; font-style:italic; }
+  .detail .kpis { margin:0 0 14px; }
+  .bars { display:grid; gap:4px; font-size:.8rem; margin:0 0 6px; }
+  .bar { display:grid; grid-template-columns:minmax(0, 132px) 1fr auto; gap:8px; align-items:center; }
+  .bar .bl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .bt { height:10px; background:var(--soft); }
+  .bar .bt i { display:block; height:100%; background:var(--orange); }
+  .bar .bv { font-weight:700; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+  .bar .bv small { font-weight:400; color:var(--muted); }
+  .bar.go { cursor:pointer; }
+  .bar.go:hover .bl { color:#c2410c; text-decoration:underline; }
+  .detail .list { gap:6px; }
+  a.ctry { color:inherit; text-decoration:underline; text-decoration-color:var(--orange); }
+  .mapwrap .leaflet-right { transition:right .28s ease; }
+  .mapwrap.open .leaflet-right { right:min(460px, 92%); }
   .detail .credit { font-size:.68rem; color:var(--muted); padding:4px 16px 0; font-style:italic; }
   .detail .body { padding:12px 16px 16px; }
   .detail h2 { font-size:1.4rem; font-weight:900; margin:0 0 2px; color:var(--ink); line-height:1.15; padding-right:36px; }
@@ -92,7 +117,7 @@
   .styles { display:flex; flex-wrap:wrap; gap:4px; margin:2px 0 8px; }
   .styles .tag { margin-left:0; }
   .arch-note { font-size:.88rem; line-height:1.55; margin:0 0 10px; color:var(--text); }
-  .close { position:absolute; right:10px; top:10px; width:30px; height:30px; border:2px solid var(--ink); background:#fff; font-size:18px; cursor:pointer; line-height:1; z-index:2; }
+  .close { position:sticky; top:10px; float:right; margin:10px 10px -44px 0; width:34px; height:34px; border:2px solid var(--ink); background:#fff; font-size:20px; cursor:pointer; line-height:1; z-index:1000; box-shadow:3px 3px 0 var(--ink); }
   .close:hover { background:var(--yellow); }
   a { color:#c2410c; text-decoration-thickness:1px; text-underline-offset:2px; }
   a:hover { color:var(--orange); }
@@ -108,8 +133,11 @@
   @media (max-width: 900px) {
     .app { grid-template-columns:1fr; grid-template-rows:56px 55vh auto; height:auto; }
     header .meta { display:none; }
-    #map { grid-row:2; height:55vh; }
+    .mapwrap { grid-row:2; height:55vh; }
     aside { grid-row:3; overflow:visible; border-right:0; }
+    .detail { position:fixed; top:auto; left:0; width:100%; max-height:80vh; z-index:1200; border-left:0; border-top:3px solid var(--ink); transform:translateY(calc(100% + 40px)); }
+    .detail .hero { height:200px; }
+    .mapwrap.open .leaflet-right { right:0; }
   }
   @media (max-width: 600px) {
     header { gap:10px; padding:0 14px; }
@@ -117,7 +145,7 @@
     header h1 { font-size:.62rem; line-height:1.2; flex:1 1 0; min-width:0; text-align:right; }
     aside { padding:16px 14px 40px; }
     .lead { font-size:.78rem; letter-spacing:2px; }
-    .kpi .v { font-size:1.25rem; }
+    .kpi .v { font-size:1.1rem; }
     .row { flex-wrap:wrap; }
     .legend { font-size:.68rem; line-height:1.45; padding:6px 8px; box-shadow:3px 3px 0 var(--ink); }
     .legend .t { font-size:.66rem; }
@@ -178,14 +206,6 @@
   <aside>
     <p class="lead">The world's prime and super-prime schemes, mapped by price</p>
     <div class="meta" id="meta"></div>
-<div class="kpis">
-      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes shown</div></div>
-      <div class="kpi"><div class="v" id="k-c">–</div><div class="l">Cities</div></div>
-      <div class="kpi"><div class="v" id="k-med">–</div><div class="l" id="k-med-l">Median price per sq ft</div></div>
-      <div class="kpi hot"><div class="v" id="k-top">–</div><div class="l" id="k-top-l">Highest headline price</div></div>
-    </div>
-
-    <div class="detail" id="detail"></div>
 
     <div class="filters">
       <input class="full" type="search" id="q" placeholder="Search scheme, city, developer, brand">
@@ -193,17 +213,30 @@
       <select id="f-segment"><option value="">All segments</option><option value="super_prime">Super-prime</option><option value="prime">Prime</option></select>
       <select id="f-status"><option value="">All statuses</option><option value="completed">Completed</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
       <select id="f-sort"><option value="psf">Sort: price per area</option><option value="headline">Sort: headline price</option><option value="name">Sort: name</option></select>
-      <select class="full" id="city-jump" aria-label="Jump to city"></select>
+      <select id="city-jump" aria-label="Jump to city"></select>
+      <button class="pill" id="ins" title="Profile of a country: schemes, prices, segments, developers, pipeline">Country insights</button>
     </div>
     <div class="row">
       <div class="toggle" id="unit"><button data-u="sqft" class="on">$/sq ft</button><button data-u="sqm">$/sq m</button></div>
       <label class="chk"><input type="checkbox" id="f-verified"> Sourced only</label>
       <button class="pill" id="dl">Download CSV</button>
     </div>
-    <div class="count" id="count"></div>
+    <div class="row">
+      <div class="count" id="count"></div>
+      <label class="chk" title="List and count only the schemes in the current map view"><input type="checkbox" id="f-view" checked> Map view only</label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes</div></div>
+      <div class="kpi"><div class="v" id="k-c">–</div><div class="l" id="k-c-l">Cities</div></div>
+      <div class="kpi"><div class="v" id="k-med">–</div><div class="l" id="k-med-l">Median price per sq ft</div></div>
+      <div class="kpi hot"><div class="v" id="k-top">–</div><div class="l" id="k-top-l">Highest headline price</div></div>
+    </div>
     <div class="list" id="list"></div>
   </aside>
-  <div id="map"></div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="detail" id="detail" role="dialog" aria-label="Scheme details"></div>
+  </div>
 </div>
 
 <script>
@@ -228,6 +261,10 @@ const colorFor = psf => psf == null ? NO_PRICE : BINS.find(b => psf < b.max).col
 const radiusFor = d => d.headline_usd ? Math.min(18, 7 + Math.sqrt(d.headline_usd / 1e7) * 2) : 7;
 const nice = s => (s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// country holds ISO 3166 alpha-2 codes; show (and link by) the English name.
+const regionNames = (() => { try { return new Intl.DisplayNames(['en-GB'], { type: 'region' }); } catch (e) { return null; } })();
+const cname = iso => { try { return (regionNames && regionNames.of(iso)) || iso; } catch (e) { return iso; } };
+DATA.forEach(d => { d.country_name = cname(d.country); });
 
 document.getElementById('meta').textContent =
   `${META.scheme_count} schemes, ${META.evidence_count} price facts | built ${META.built} | FX ${META.fx_date}`;
@@ -285,6 +322,14 @@ map.on('move', () => {
 });
 const layer = L.layerGroup().addTo(map);
 const markers = {};
+// The list and figures follow the map view. A fly-to started by clicking a list item doesn't re-filter the
+// list (it would collapse to the one scheme); the next pan or zoom by the user does.
+let freezeList = false, lastRows = [], listKey = '';
+map.on('moveend', () => { if (freezeList) { freezeList = false; return; } renderList(); });
+['mousedown', 'wheel', 'touchstart'].forEach(ev => map.getContainer().addEventListener(ev, () => { freezeList = false; }, { passive: true }));
+// worldCopyJump can leave the view on a neighbouring copy of the world, so test the point shifted by ±360 too.
+const inBounds = (b, d) => [0, 360, -360].some(o => b.contains([d.lat, d.lon + o]));
+const drawerW = () => window.innerWidth > 900 ? document.getElementById('detail').offsetWidth : 0;
 
 const legend = L.control({ position: 'bottomright' });
 legend.onAdd = () => { const el = L.DomUtil.create('div', 'legend'); el.id = 'legend'; return el; };
@@ -324,6 +369,7 @@ function aerialThumb(d) {
 
 function render() {
   const rows = filtered();
+  lastRows = rows;
   // Markers are created once and restyled, never rebuilt: rebuilding during a fly animation misplaces them.
   const shown = new Set(rows.map(d => d.id));
   DATA.forEach(d => {
@@ -340,43 +386,197 @@ function render() {
   });
   if (selected && markers[selected] && shown.has(selected)) markers[selected].bringToFront();
 
-  // KPIs
-  const priced = rows.map(d => d.psf_usd).filter(v => v != null).sort((a, b) => a - b);
-  const med = priced.length ? (priced.length % 2 ? priced[(priced.length-1)/2] : (priced[priced.length/2-1] + priced[priced.length/2]) / 2) : null;
-  const top = rows.filter(d => d.headline_usd).sort((a, b) => b.headline_usd - a.headline_usd)[0];
-  document.getElementById('k-n').textContent = rows.length;
-  document.getElementById('k-c').textContent = new Set(rows.map(d => d.city)).size;
-  document.getElementById('k-med').textContent = fmtArea(med);
-  document.getElementById('k-med-l').textContent = `Median price ${unitLabel()} (${priced.length} priced)`;
-  document.getElementById('k-top').textContent = top ? fmtMoney(top.headline_usd) : '–';
-  document.getElementById('k-top-l').textContent = top ? `Highest headline: ${top.name}` : 'Highest headline price';
-
-  // List
-  document.getElementById('count').textContent = `${rows.length} of ${DATA.length} schemes`;
-  document.getElementById('list').innerHTML = rows.map(d => `
-    <div class="item${d.id === selected ? ' sel' : ''}" data-id="${d.id}">
-      <span class="thumb${d.image_url ? '' : ' none'}"${d.image_url ? ` style="background-image:url('${esc(d.image_url)}')"` : ''}>${d.image_url ? '' : `${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()">`}<span class="sw${d.verified ? '' : ' unv'}" style="background:${colorFor(d.psf_usd)}"></span></span>
-      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${nice(d.segment)} | ${nice(d.status)}</div></div>
-      <div class="p">${d.psf_usd ? fmtArea(d.psf_usd) : '–'}<small>${d.headline_usd ? fmtMoney(d.headline_usd) + ' headline' : unitLabel()}</small></div>
-    </div>`).join('');
-  document.querySelectorAll('.item').forEach(el => el.onclick = () => select(el.dataset.id, true));
-
   // City jump dropdown (counts follow the current filters)
   cityPts = {};
   rows.forEach(d => (cityPts[d.city] ||= []).push([d.lat, d.lon]));
   document.getElementById('city-jump').innerHTML = `<option value="">Jump to city (${Object.keys(cityPts).length})</option><option value="__world">World view</option>` +
     Object.keys(cityPts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${cityPts[c].length})</option>`).join('');
   drawLegend();
-  renderDetail();
+  renderList(true);
+}
+
+// List and headline figures: the filtered schemes, narrowed to the map view unless "Map view only" is off.
+function renderList(force) {
+  const view = document.getElementById('f-view').checked, b = map.getBounds();
+  const rows = view ? lastRows.filter(d => inBounds(b, d)) : lastRows;
+  const key = rows.map(d => d.id).join('|') + '#' + selected;
+  if (!force && key === listKey) return;
+  listKey = key;
+
+  // KPIs
+  const priced = rows.map(d => d.psf_usd).filter(v => v != null).sort((a, b) => a - b);
+  const med = quantile(priced, .5);
+  const top = rows.filter(d => d.headline_usd).sort((a, b) => b.headline_usd - a.headline_usd)[0];
+  const countries = new Set(rows.map(d => d.country_name)), cities = new Set(rows.map(d => d.city));
+  document.getElementById('k-n').textContent = rows.length;
+  document.getElementById('k-c').textContent = cities.size;
+  document.getElementById('k-c-l').textContent = countries.size === 1 ? `Cities in ${[...countries][0]}` : `Cities | ${countries.size} countries`;
+  document.getElementById('k-med').textContent = fmtArea(med);
+  document.getElementById('k-med-l').textContent = `Median ${unitLabel()} (${priced.length} priced)`;
+  document.getElementById('k-top').textContent = top ? fmtMoney(top.headline_usd) : '–';
+  document.getElementById('k-top-l').textContent = top ? `Highest headline: ${top.name}` : 'Highest headline price';
+
+  // List
+  document.getElementById('count').textContent = view
+    ? `${rows.length} of ${lastRows.length} schemes in view`
+    : `${rows.length} of ${DATA.length} schemes`;
+  document.getElementById('list').innerHTML = (rows.length ? '' : `<div class="empty">${lastRows.length
+      ? 'No schemes in this part of the map. Zoom out, jump to a city, or untick "Map view only".'
+      : 'No schemes match these filters.'}</div>`) +
+    rows.map(d => `
+    <div class="item${d.id === selected ? ' sel' : ''}" data-id="${d.id}" tabindex="0" role="button">
+      ${thumbHtml(d)}
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${nice(d.segment)} | ${nice(d.status)}</div></div>
+      <div class="p">${d.psf_usd ? fmtArea(d.psf_usd) : '–'}<small>${d.headline_usd ? fmtMoney(d.headline_usd) + ' headline' : unitLabel()}</small></div>
+    </div>`).join('');
+  document.querySelectorAll('#list .item').forEach(el => {
+    const id = el.dataset.id;
+    el.onclick = () => select(id, true);
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id, true); } };
+    el.onmouseenter = () => markers[id] && markers[id].openTooltip();
+    el.onmouseleave = () => markers[id] && markers[id].closeTooltip();
+  });
+}
+const thumbHtml = d => `<span class="thumb${d.image_url ? '' : ' none'}"${d.image_url ? ` style="background-image:url('${esc(d.image_url)}')"` : ''}>${d.image_url ? '' : `${esc(d.name[0])}<img class="aerial" loading="lazy" alt="" src="${aerialThumb(d)}" onerror="this.remove()">`}<span class="sw${d.verified ? '' : ' unv'}" style="background:${colorFor(d.psf_usd)}"></span></span>`;
+
+// Fly to a scheme, leaving it centred in the part of the map the card doesn't cover.
+function flyToScheme(d) {
+  freezeList = true;
+  const dw = drawerW(), z = Math.max(map.getZoom(), 14);
+  map.flyTo(map.unproject(map.project([d.lat, d.lon], z).add([dw / 2, 0]), z), z);
+}
+// A click on the map: nudge the map only if the scheme would end up under the card.
+function keepClear(d) {
+  const dw = drawerW(); if (!dw) return;
+  const p = map.latLngToContainerPoint([d.lat, d.lon]), w = map.getSize().x;
+  if (p.x > w - dw - 40) { freezeList = true; map.panBy([p.x - (w - dw) / 2, 0]); }
 }
 
 function select(id, fly) {
-  selected = id;
+  const changed = id !== selected || insightsFor !== null;
+  selected = id; insightsFor = null;
   const d = DATA.find(x => x.id === id);
-  if (fly && d) map.flyTo([d.lat, d.lon], Math.max(map.getZoom(), 14));
+  if (changed) renderDetail();
+  if (d) fly ? flyToScheme(d) : keepClear(d);
   render();
-  document.querySelector('aside').scrollTo({ top: 0, behavior: 'smooth' });
+  if (!fly) { const el = document.querySelector('#list .item.sel'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
 }
+function closeDetail() {
+  if (!selected && insightsFor === null) return;
+  selected = null; insightsFor = null;
+  renderDetail();
+  render();
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// ---- Country insights: a profile of every scheme in a country (filters ignored) ----
+let insightsFor = null;  // null = closed, '' = the whole world, else a country name
+const REGION = 'the world';
+function openInsights(country) {
+  selected = null; insightsFor = country || '';
+  renderDetail();
+  render();
+  history.replaceState(null, '', '#insights' + (insightsFor ? '=' + encodeURIComponent(insightsFor) : ''));
+}
+function quantile(sorted, p) {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, sorted.length - 1);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function tally(rows, keyFn) {
+  const m = new Map();
+  rows.forEach(d => { const k = keyFn(d); if (!k) return; const t = m.get(k) || { k, n: 0, psf: [] }; t.n++; if (d.psf_usd != null) t.psf.push(d.psf_usd); m.set(k, t); });
+  return [...m.values()];
+}
+// One horizontal bar per row: label, bar scaled to the largest value, figure (and a muted note).
+function bars(items, val, fmt, note, attr) {
+  const max = Math.max(1, ...items.map(val));
+  return `<div class="bars">${items.map(t => `<div class="bar${attr ? ' go' : ''}"${attr ? ' ' + attr(t) : ''}>
+    <span class="bl" title="${esc(t.k)}">${esc(t.k)}</span><span class="bt"><i style="width:${(val(t) / max * 100).toFixed(1)}%"></i></span>
+    <span class="bv">${fmt(val(t))}${note ? ` <small>${note(t)}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function renderInsights(el, wrap, noFly) {
+  const c = insightsFor;
+  const rows = DATA.filter(d => !c || d.country_name === c);
+  const priced = rows.map(d => d.psf_usd).filter(v => v != null).sort((a, b) => a - b);
+  const years = rows.map(d => parseInt(d.year)).filter(Boolean);
+  const top = rows.filter(d => d.headline_usd).sort((a, b) => b.headline_usd - a.headline_usd)[0];
+  const byN = (a, b) => b.n - a.n || a.k.localeCompare(b.k);
+  const cities = tally(rows, d => d.city).sort(byN);
+  const devs = tally(rows, d => d.developer).sort(byN);
+  const status = ['completed', 'under_construction', 'pipeline'].map(s => tally(rows.filter(d => d.status === s), () => nice(s))[0]).filter(Boolean);
+  const segs = [['super_prime', 'Super-prime'], ['prime', 'Prime']].map(([s, l]) => tally(rows.filter(d => d.segment === s), () => l)[0]).filter(Boolean);
+  const byYear = tally(rows.filter(d => parseInt(d.year)), d => String(parseInt(d.year))).sort((a, b) => a.k - b.k);
+  const cityPsf = cities.filter(t => t.psf.length >= 3).map(t => ({ ...t, med: quantile(t.psf.sort((a, b) => a - b), .5) })).sort((a, b) => b.med - a.med);
+  const dearest = rows.filter(d => d.psf_usd != null).sort((a, b) => b.psf_usd - a.psf_usd).slice(0, 6);
+  const countries = tally(rows, d => d.country_name).sort(byN);
+  const sch = n => `${n} scheme${n === 1 ? '' : 's'}`, cnt = v => v ? v.toLocaleString('en-GB') : 'n/k';
+  const pr = v => v == null ? 'n/k' : fmtArea(v);
+  const pctOf = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
+  const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const nSp = rows.filter(d => d.segment === 'super_prime').length;
+  const notDone = rows.filter(d => d.status !== 'completed').length;
+  const opts = [...new Set(DATA.map(d => d.country_name))].sort();
+
+  el.innerHTML = `
+    <button class="close" title="Close (Esc)">×</button>
+    <div class="ins-head">
+      <div class="eyebrow">Country insights</div>
+      <select id="ins-c" aria-label="Country"><option value="">All countries</option>${opts.map(o => `<option${o === c ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <div class="note">Every recorded prime and super-prime scheme in ${c ? esc(c) : REGION}, whatever the filters on the left. Prices in USD ${unitLabel()}.</div>
+    </div>
+    <div class="body">
+    <div class="kpis">
+      <div class="kpi"><div class="v">${rows.length.toLocaleString('en-GB')}</div><div class="l">Schemes</div></div>
+      <div class="kpi"><div class="v">${cities.length}</div><div class="l">${cities.length === 1 ? 'City' : 'Cities'}${c ? '' : ` | ${countries.length} countries`}</div></div>
+      <div class="kpi"><div class="v">${pr(quantile(priced, .5))}</div><div class="l">Median ${unitLabel()} (${priced.length} priced)</div></div>
+      <div class="kpi hot"><div class="v">${top ? fmtMoney(top.headline_usd) : 'n/k'}</div><div class="l">${top ? `Highest headline: ${esc(top.name)}` : 'Highest headline price'}</div></div>
+    </div>
+    <dl>
+      ${f('Price, middle half', priced.length >= 4 ? `${fmtArea(quantile(priced, .25))} – ${fmtArea(quantile(priced, .75))} ${unitLabel()}` : '')}
+      ${f('Price, full range', priced.length >= 2 ? `${fmtArea(priced[0])} – ${fmtArea(priced[priced.length - 1])} ${unitLabel()}` : '')}
+      ${f('Segments', `${nSp} super-prime, ${rows.length - nSp} prime (${pctOf(nSp, rows.length)} super-prime)`)}
+      ${f('Completion years', years.length ? `${Math.min(...years)} – ${Math.max(...years)}` : '')}
+      ${f('Pipeline share', `${pctOf(notDone, rows.length)} of schemes under construction or in the pipeline`)}
+      ${f('Evidence', `${pctOf(rows.filter(d => d.verified).length, rows.length)} of schemes sourced; ${rows.reduce((s, d) => s + (d.evidence || []).length, 0)} price facts`)}
+      ${f('Developers', `${devs.length.toLocaleString('en-GB')}${rows.length - devs.reduce((s, t) => s + t.n, 0) ? `; ${rows.length - devs.reduce((s, t) => s + t.n, 0)} schemes with no developer recorded` : ''}`)}
+    </dl>
+    ${!c && countries.length > 1 ? `<h3>Schemes by country</h3>${bars(countries, t => t.n, cnt, t => t.psf.length ? `${fmtArea(quantile(t.psf.slice().sort((a, b) => a - b), .5))} med.` : '', t => `data-country="${esc(t.k)}" title="Open ${esc(t.k)}"`)}` : ''}
+    <h3>Schemes by status</h3>${bars(status, t => t.n, cnt, t => pctOf(t.n, rows.length))}
+    <h3>Schemes by segment</h3>${bars(segs, t => t.n, cnt, t => pctOf(t.n, rows.length))}
+    <h3>Top cities by schemes</h3>${bars(cities.slice(0, 10), t => t.n, cnt, null, t => `data-city="${esc(t.k)}" title="Show ${esc(t.k)} on the map"`)}
+    ${cityPsf.length ? `<h3>Median price ${unitLabel()} by city</h3>${bars(cityPsf.slice(0, 10), t => t.med, pr, t => `${t.psf.length} priced`)}` : ''}
+    ${devs.length ? `<h3>Top developers by schemes</h3>${bars(devs.slice(0, 10), t => t.n, cnt)}` : ''}
+    ${byYear.length > 1 ? `<h3>Completions by year</h3>${bars(byYear, t => t.n, cnt)}` : ''}
+    ${dearest.length ? `<h3>Highest price ${unitLabel()}</h3>
+    <div class="list">${dearest.map(d => `<div class="item" data-id="${d.id}" tabindex="0" role="button">
+      ${thumbHtml(d)}
+      <div><div class="n">${esc(d.name)}</div><div class="s">${esc(d.city)} | ${nice(d.segment)} | ${nice(d.status)}</div></div>
+      <div class="p">${fmtArea(d.psf_usd)}<small>${d.headline_usd ? fmtMoney(d.headline_usd) + ' headline' : unitLabel()}</small></div></div>`).join('')}</div>` : ''}
+    </div>`;
+  el.classList.add('show');
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelector('#ins-c').onchange = e => openInsights(e.target.value);
+  el.querySelectorAll('.bar[data-country]').forEach(b => b.onclick = () => openInsights(b.dataset.country));
+  el.querySelectorAll('.bar[data-city]').forEach(b => b.onclick = () => {
+    const pts = rows.filter(d => d.city === b.dataset.city).map(d => [d.lat, d.lon]);
+    pts.length === 1 ? map.flyTo(map.unproject(map.project(pts[0], 14).add([drawerW() / 2, 0]), 14), 14)
+      : map.flyToBounds(pts, { paddingTopLeft: [60, 60], paddingBottomRight: [60 + drawerW(), 60], maxZoom: 15 });
+  });
+  el.querySelectorAll('.item').forEach(it => { it.onclick = () => select(it.dataset.id, true); it.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(it.dataset.id, true); } }; });
+  if (noFly) return;
+  el.scrollTop = 0;
+  // Frame the country on the map, beside the card.
+  if (rows.length) map.flyToBounds(L.latLngBounds(rows.map(d => [d.lat, d.lon])), { paddingTopLeft: [40, 40], paddingBottomRight: [40 + drawerW(), 40], maxZoom: 12 });
+}
+document.getElementById('ins').onclick = () => {
+  // Open the one country in view; failing that, the whole world.
+  const b = map.getBounds(), inView = new Set(lastRows.filter(d => inBounds(b, d)).map(d => d.country_name));
+  openInsights(inView.size === 1 ? [...inView][0] : '');
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
 
 function sourcesFor(d) {
   const out = [], seen = new Set();
@@ -419,10 +619,12 @@ function architectureBlock(d) {
 }
 
 let aerialMap = null;
-function renderDetail() {
+function renderDetail(keepView) {
   const el = document.getElementById('detail');
   const d = DATA.find(x => x.id === selected);
-  if (!d) { el.classList.remove('show'); return; }
+  const wrap = document.querySelector('.mapwrap');
+  if (!d && insightsFor !== null) return renderInsights(el, wrap, keepView);
+  if (!d) { el.classList.remove('show'); wrap.classList.remove('open'); return; }
   const f = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   el.innerHTML = `
     <button class="close" title="Close">×</button>
@@ -432,7 +634,7 @@ function renderDetail() {
       <div class="credit">Aerial view: no licensed photo yet${/approx/i.test(d.notes) ? '; location approximate' : ''}. Imagery &copy; Esri, Maxar, Earthstar Geographics</div>`}
     <div class="body">
     <h2>${esc(d.name)}</h2>
-    <div class="sub">${esc(d.city)}, ${esc(d.country)} | ${nice(d.segment)} | ${nice(d.status)}${d.verified ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
+    <div class="sub">${esc(d.city)}, <a href="#" class="ctry" data-country="${esc(d.country_name)}" title="Country insights">${esc(d.country_name)}</a> | ${nice(d.segment)} | ${nice(d.status)}${d.verified ? '' : ' <span class="tag unv">Unsourced</span>'}</div>
     <dl>
       ${f('Price ' + unitLabel(), d.psf_usd ? `${fmtArea(d.psf_usd)}${d.psf_low_usd !== d.psf_high_usd ? ` <span style="color:#666">(range ${fmtArea(d.psf_low_usd)} – ${fmtArea(d.psf_high_usd)})</span>` : ''}` : '')}
       ${f('Headline', d.headline_usd ? `${fmtMoney(d.headline_usd)} ${nice(d.headline_type)} | ${esc(d.headline_desc)} (${esc(d.headline_date)})` : '')}
@@ -454,8 +656,11 @@ function renderDetail() {
     <h3>Sources</h3>
     ${sourcesFor(d).length ? sourcesFor(d).map(x => `<div class="ev">${esc(x.what)}: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></div>`).join('') : '<div class="ev" style="color:#666">No source links yet.</div>'}
     </div>`;
+  if (!keepView) el.scrollTop = 0;
   el.classList.add('show');
-  el.querySelector('.close').onclick = () => { selected = null; render(); };
+  wrap.classList.add('open');
+  el.querySelector('.close').onclick = closeDetail;
+  el.querySelectorAll('a.ctry[data-country]').forEach(a => a.onclick = e => { e.preventDefault(); openInsights(a.dataset.country); });
   // Satellite fallback when a scheme has no licensed photo (same Esri service as the main map, credited above).
   if (aerialMap) { aerialMap.remove(); aerialMap = null; }
   if (!d.image_url) {
@@ -476,17 +681,33 @@ function downloadCsv() {
 }
 
 ['q','f-region','f-segment','f-status','f-sort','f-verified'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.getElementById('f-view').addEventListener('input', () => renderList(true));
 document.querySelectorAll('#unit button').forEach(b => b.onclick = () => {
-  unit = b.dataset.u; document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b)); render();
+  if (unit === b.dataset.u) return;
+  unit = b.dataset.u; document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b));
+  // The open card (scheme or insights) shows prices too: redraw it in place, keeping its scroll position.
+  const el = document.getElementById('detail'), top = el.scrollTop;
+  renderDetail(true); el.scrollTop = top;
+  render();
 });
 document.getElementById('dl').onclick = downloadCsv;
 document.getElementById('city-jump').onchange = e => {
   const c = e.target.value; e.target.value = '';
   if (c === '__world') return map.flyTo([30, 20], 2);
   const pts = cityPts[c]; if (!pts) return;
-  pts.length === 1 ? map.flyTo(pts[0], 14) : map.flyToBounds(pts, { padding: [80, 80], maxZoom: 15 });
+  pts.length === 1 ? map.flyTo(map.unproject(map.project(pts[0], 14).add([drawerW() / 2, 0]), 14), 14)
+    : map.flyToBounds(pts, { paddingTopLeft: [80, 80], paddingBottomRight: [80 + drawerW(), 80], maxZoom: 15 });
 };
 render();
+// Shareable links: #<scheme id> opens that scheme's card, #insights or #insights=<country> a country profile
+// (a country name, or its ISO code).
+const linked = decodeURIComponent(location.hash.slice(1));
+if (/^insights/.test(linked)) {
+  const want = (linked.split('=')[1] || '').trim();
+  const hit = DATA.find(d => d.country_name.toLowerCase() === want.toLowerCase() || d.country.toLowerCase() === want.toLowerCase());
+  openInsights(hit ? hit.country_name : '');
+}
+else if (linked && DATA.some(d => d.id === linked)) select(linked, true);
 </script>
 </body>
 </html>
