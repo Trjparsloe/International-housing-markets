@@ -139,6 +139,9 @@
   .header-nav .nav-dropdown-menu a, .nav-dropdown-soon { display:block; padding:8px 18px; white-space:nowrap; }
   .header-nav .nav-dropdown-menu a:hover { background:#faf7f4; }
   .header-nav .nav-dropdown-menu a[aria-current="page"] { color:var(--orange); }
+  .nav-dropdown-group { display:block; padding:8px 18px 2px; color:#999; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; cursor:default; }
+  .header-nav .nav-dropdown-menu a.nav-sub { padding-left:32px; }
+  .header-nav .nav-dropdown-menu a.nav-sub + a:not(.nav-sub) { margin-top:6px; border-top:1px solid var(--line); padding-top:12px; }
   .nav-dropdown-soon { color:#aaa; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; cursor:default; }
   .nav-dropdown-soon em { font-style:italic; text-transform:none; letter-spacing:0; font-weight:400; margin-left:4px; }
   @media (max-width: 900px) { header h1 { display:none; } }
@@ -161,8 +164,9 @@
       <div class="nav-dropdown">
         <button type="button" class="nav-dropdown-toggle" aria-haspopup="true">Databases <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
         <div class="nav-dropdown-menu">
-          <a href="../europe_btr/">Europe BTR</a>
-          <a href="../apac_btr/">APAC BTR</a>
+          <span class="nav-dropdown-group">Build to Rent</span>
+          <a class="nav-sub" href="../europe_btr/">Europe</a>
+          <a class="nav-sub" href="../apac_btr/">Asia-Pacific</a>
           <a href="../prime_database/" aria-current="page">Super Prime</a>
           <span class="nav-dropdown-soon">Student <em>coming soon</em></span>
         </div>

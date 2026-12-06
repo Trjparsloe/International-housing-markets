@@ -806,6 +806,27 @@ hr {
 
 .header-nav .nav-dropdown-menu a:hover { background: #faf7f4; }
 
+/* "Build to Rent" group: a label, not a link, with its regions indented below */
+.nav-dropdown-group {
+    display: block;
+    padding: 8px 18px 2px;
+    color: #999;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: default;
+}
+
+.header-nav .nav-dropdown-menu a.nav-sub { padding-left: 32px; }
+
+/* thin divider after the group */
+.header-nav .nav-dropdown-menu a.nav-sub + a:not(.nav-sub) {
+    margin-top: 6px;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+}
+
 .nav-dropdown-soon {
     color: #aaa;
     font-size: 0.8rem;
