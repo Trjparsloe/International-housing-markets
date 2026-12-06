@@ -394,6 +394,8 @@ function evLine(e) {
     const lo = e.rent_low_local, hi = e.rent_high_local;
     const loc = lo && hi && lo !== hi ? `${e.currency} ${Math.round(lo).toLocaleString('en-GB')} – ${Math.round(hi).toLocaleString('en-GB')}` : `${e.currency} ${Math.round(lo || hi).toLocaleString('en-GB')}`;
     fig = `${loc} / month${e.currency !== 'USD' ? ` (${eur(e.rent_low_eur || e.rent_high_eur)}${e.rent_high_eur && e.rent_low_eur !== e.rent_high_eur ? ' – ' + eur(e.rent_high_eur) : ''})` : ''}`;
+  } else if (e.type === 'rent_per_sqm') {
+    fig = `${e.currency} ${e.rent_low_local}${e.rent_high_local && e.rent_high_local !== e.rent_low_local ? ' – ' + e.rent_high_local : ''} per m² / month`;
   } else if (e.value_local) {
     fig = `${e.currency} ${(e.value_local / 1e6).toFixed(1)}m${e.currency !== 'USD' ? ` (${eur(e.value_eur)})` : ''}`;
   }
