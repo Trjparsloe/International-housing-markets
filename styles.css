@@ -738,10 +738,97 @@ hr {
     color: var(--brand-orange);
 }
 
+/* --- "Database" dropdown in the header --- */
+.header-nav { align-items: center; }
+
+.nav-dropdown { position: relative; }
+
+.nav-dropdown-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: #666;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.2s ease;
+}
+
+.nav-caret { font-size: 0.65em; margin-left: 2px; }
+
+.nav-dropdown:hover .nav-dropdown-toggle,
+.nav-dropdown:focus-within .nav-dropdown-toggle { color: var(--brand-orange); }
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 180px;
+    padding: 8px 0;
+    margin-top: 12px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+/* invisible bridge so the menu stays open while the pointer moves down */
+.nav-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 0;
+    right: 0;
+    height: 14px;
+}
+
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+}
+
+.header-nav .nav-dropdown-menu a,
+.nav-dropdown-soon {
+    display: block;
+    padding: 8px 18px;
+    white-space: nowrap;
+}
+
+.header-nav .nav-dropdown-menu a:hover { background: #faf7f4; }
+
+.nav-dropdown-soon {
+    color: #aaa;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: default;
+}
+
+.nav-dropdown-soon em {
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    margin-left: 4px;
+}
+
 @media (max-width: 600px) {
     .header-nav { gap: 15px; }
     .header-logo { font-size: 0.75rem; letter-spacing: 1px; }
     .header-nav a { font-size: 0.7rem; }
+    .nav-dropdown-toggle { font-size: 0.7rem; }
+    .nav-dropdown-menu { left: auto; right: -40px; transform: none; }
 }
 
 /* --- Global Sub-page Fixes --- */

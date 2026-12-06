@@ -123,17 +123,57 @@
     .legend .t { font-size:.66rem; }
     .detail dl { grid-template-columns:90px 1fr; }
   }
+  /* site header menu (same as the main site) */
+  header .meta { display:none; }
+  aside .meta { margin:-8px 0 18px; font-size:.75rem; color:var(--muted); font-style:italic; }
+  .header-nav { margin-left:auto; display:flex; align-items:center; gap:30px; }
+  .header-nav a, .nav-dropdown-toggle { text-decoration:none; color:var(--muted); font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; transition:color .2s ease; }
+  .header-nav a:hover { color:var(--orange); }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-toggle { background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
+  .nav-caret { font-size:.65em; margin-left:2px; }
+  .nav-dropdown:hover .nav-dropdown-toggle, .nav-dropdown:focus-within .nav-dropdown-toggle { color:var(--orange); }
+  .nav-dropdown-menu { position:absolute; top:100%; right:-18px; min-width:180px; padding:8px 0; margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.08); display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .15s ease, visibility .15s ease; z-index:1001; }
+  .nav-dropdown-menu::before { content:""; position:absolute; top:-14px; left:0; right:0; height:14px; }
+  .nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown:focus-within .nav-dropdown-menu { opacity:1; visibility:visible; }
+  .header-nav .nav-dropdown-menu a, .nav-dropdown-soon { display:block; padding:8px 18px; white-space:nowrap; }
+  .header-nav .nav-dropdown-menu a:hover { background:#faf7f4; }
+  .header-nav .nav-dropdown-menu a[aria-current="page"] { color:var(--orange); }
+  .nav-dropdown-soon { color:#aaa; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; cursor:default; }
+  .nav-dropdown-soon em { font-style:italic; text-transform:none; letter-spacing:0; font-weight:400; margin-left:4px; }
+  @media (max-width: 900px) { header h1 { display:none; } }
+  @media (max-width: 600px) {
+    .header-nav { gap:12px; }
+    .header-nav a, .nav-dropdown-toggle { font-size:.66rem; letter-spacing:.5px; }
+    .header-nav > a[href$="contact.html"] { display:none; }
+    header .logo { flex:0 0 auto; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <span class="logo">International Housing Markets</span>
+    <a class="logo" href="../index.html">Home</a>
     <h1>Prime Residences of the World</h1>
-    <div class="meta" id="meta"></div>
+    <nav class="header-nav">
+      <a href="../index.html#map-wrapper">Map</a>
+      <a href="../index.html#registry">Registry</a>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-dropdown-toggle" aria-haspopup="true">Databases <span class="nav-caret" aria-hidden="true">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="../europe_btr/">Europe BTR</a>
+          <a href="../apac_btr/">APAC BTR</a>
+          <a href="../prime_database/" aria-current="page">Super Prime</a>
+          <span class="nav-dropdown-soon">Student <em>coming soon</em></span>
+        </div>
+      </div>
+      <a href="../about.html">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
   </header>
   <aside>
     <p class="lead">The world's prime and super-prime schemes, mapped by price</p>
+    <div class="meta" id="meta"></div>
 <div class="kpis">
       <div class="kpi"><div class="v" id="k-n">–</div><div class="l">Schemes shown</div></div>
       <div class="kpi"><div class="v" id="k-c">–</div><div class="l">Cities</div></div>
