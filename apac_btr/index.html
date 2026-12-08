@@ -313,7 +313,7 @@ const map = L.map('map', { zoomControl: true, renderer: dotRenderer, scrollWheel
 // Redraw the dots at their true size on every frame of a glide (wheel zoom and fly-to), rather than letting
 // Leaflet scale the whole canvas and snap it back at the end.
 map.on('move', () => {
-  if (!map._animatingZoom && dotRenderer._map && dotRenderer._zoom !== map.getZoom()) dotRenderer._onZoomEnd();
+  if (!map._animatingZoom && dotRenderer._map && dotRenderer._zoom !== map.getZoom()) dotRenderer._reset();  // _reset redraws at the new zoom; _onZoomEnd only re-projected, so a fly-to stretched the canvas
 });
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const grey = L.layerGroup([
