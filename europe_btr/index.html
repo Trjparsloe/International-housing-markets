@@ -206,7 +206,7 @@
     <div class="filters">
       <input class="full" type="search" id="q" placeholder="Search scheme, city, operator, investor, developer">
       <select id="f-country"><option value="">All countries</option></select>
-      <select id="f-type"><option value="">All types</option><option value="multifamily">Multifamily</option><option value="co_living">Co-living</option><option value="mixed">Mixed-use / part BTR</option></select>
+      <select id="f-type"><option value="">All types</option><option value="multifamily">Multifamily</option><option value="co_living">Co-living</option><option value="mixed">Mixed-use / part BTR</option><option value="single_family">Single-family (houses)</option></select>
       <select id="f-status"><option value="">All statuses</option><option value="operational">Operational</option><option value="under_construction">Under construction</option><option value="pipeline">Pipeline</option></select>
       <select id="f-sort"><option value="units">Sort: most homes</option><option value="rent">Sort: asking rent</option><option value="year">Sort: newest</option><option value="name">Sort: name</option></select>
       <select id="city-jump" aria-label="Jump to city"></select>
@@ -245,7 +245,7 @@ const ALL = window.BTR_SCHEMES || [];
 const META = window.BTR_META || {};
 const FP = window.BTR_FOOTPRINTS || { features: [] };
 const STATUS_C = { operational: '#ea580c', under_construction: '#facc15', pipeline: '#9ca3af', withdrawn: '#000' };
-const TYPE_C = { multifamily: '#ea580c', co_living: '#2563eb', mixed: '#7c2d12' };
+const TYPE_C = { multifamily: '#ea580c', co_living: '#2563eb', mixed: '#7c2d12', single_family: '#16a34a' };
 const RENT_BINS = [
   { max: 1250, color: '#fed7aa', label: 'Under €1,250' },
   { max: 1750, color: '#fb923c', label: '€1,250 – 1,750' },
@@ -267,7 +267,7 @@ function colorFor(d) {
   return STATUS_C[d.status] || NONE;
 }
 const radiusFor = d => d.units ? Math.min(16, 4 + Math.sqrt(d.units) / 2.2) : 5;
-const typeLabel = { multifamily: 'Multifamily', co_living: 'Co-living', mixed: 'Mixed-use / part BTR' };
+const typeLabel = { multifamily: 'Multifamily', co_living: 'Co-living', mixed: 'Mixed-use / part BTR', single_family: 'Single-family (houses)' };
 const regimeLabel = { market: 'Market rent', mixed_regulated: 'Mix of market and regulated / mid-rent', regulated: 'Regulated new-build rent (market-level entry)', intermediate: 'Intermediate / cost / affordable rent (excluded)' };
 const precLabel = { building: 'Building (address match)', street: 'Street (approximate)', area: 'Neighbourhood (approximate)', postcode: 'Postcode area (approximate)', city: 'City centre only (approximate)' };
 
